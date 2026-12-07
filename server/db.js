@@ -74,6 +74,19 @@ CREATE TABLE IF NOT EXISTS viewings (
 CREATE INDEX IF NOT EXISTS viewings_listing ON viewings(listing_id, slot_date, slot_time);
 CREATE INDEX IF NOT EXISTS viewings_user ON viewings(user_id);
 
+-- Properties added from the admin page. seq never reuses numbers, so a deleted home's id
+-- (nm-201, nm-202...) is never given to a different home.
+CREATE TABLE IF NOT EXISTS custom_listings (
+  seq         INTEGER PRIMARY KEY AUTOINCREMENT,
+  id          TEXT NOT NULL UNIQUE,
+  json        TEXT NOT NULL,
+  photo       BLOB,
+  photo_type  TEXT,
+  created_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at  INTEGER NOT NULL,
+  updated_at  INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS login_attempts (
   key         TEXT PRIMARY KEY,
   count       INTEGER NOT NULL,

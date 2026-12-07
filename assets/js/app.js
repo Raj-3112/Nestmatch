@@ -1,5 +1,6 @@
 // NestMatch app controller: hash routing, events, motion between views.
 
+import './core/live-listings.js';
 import { SAMPLE_PROFILE, DEFAULT_WEIGHTS } from './core/engine.js';
 import { LISTINGS } from './data/listings.js';
 import { state, load, save, adoptUser, signedOut, resetGuest, exportData, refreshReports, MAX_SHORTLIST } from './core/store.js';

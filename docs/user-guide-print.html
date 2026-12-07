@@ -169,7 +169,7 @@
     <span class="brand reveal"><span class="mark" aria-hidden="true"></span>NestMatch</span>
     <h1 class="reveal">User guide</h1>
     <p class="lede reveal">How to run NestMatch, sign in, and use every part of it: the landing page, the five-question matcher, your matches, the NestBot chat and the admin desk. NestMatch is a university prototype; every listing, landlord and price is fictional.</p>
-    <div class="facts reveal"><span class="chip"><b>5</b> pages</span><span class="chip"><b>32</b> London listings</span><span class="chip"><b>3</b> account types</span><span class="chip"><b>59</b> automated tests</span></div>
+    <div class="facts reveal"><span class="chip"><b>5</b> pages</span><span class="chip"><b>32</b> London listings</span><span class="chip"><b>3</b> account types</span><span class="chip"><b>60</b> automated tests</span></div>
   </header>
 
   <div class="layout">
@@ -195,7 +195,7 @@
         <div class="cmds">
           <div class="cmd"><code>npm start</code><span>Runs the website, the API and the database on port 8787.</span></div>
           <div class="cmd"><code>npm run seed</code><span>Creates or resets the demo renter and admin accounts. Run it once, and again if a demo goes wrong.</span></div>
-          <div class="cmd"><code>npm test</code><span>Runs all 59 automated tests: matching engine, filter coverage, chat, API, admin and security.</span></div>
+          <div class="cmd"><code>npm test</code><span>Runs all 60 automated tests: matching engine, filter coverage, chat, API, admin and security.</span></div>
           <div class="cmd"><code>npm run export-feedback</code><span>Prints every tester's feedback and the listing reports, for Section E of the portfolio.</span></div>
         </div>
       </section>
@@ -314,8 +314,9 @@
         <h2>Admin desk</h2>
         <p>Sign in with the admin account, then open <code>/admin.html</code> (also linked as "Admin" in the app footer). Other accounts see "Admins only"; the server checks admin rights on every request.</p>
         <ul>
-          <li><strong>Overview:</strong> viewing requests waiting, accounts, searches completed, people signed in now, listing reports, feedback responses and paused listings.</li>
+          <li><strong>Overview:</strong> viewing requests waiting, homes added, accounts, searches completed, people signed in now, listing reports, feedback responses and paused listings.</li>
           <li><strong>Viewing requests:</strong> each request with the home, the renter, the time, the type and their message. <strong>Confirm</strong> or <strong>Decline</strong> it, with an optional note the renter will see. A confirmed booking can still be cancelled.</li>
+          <li><strong>Properties:</strong> click <strong>Add property</strong> and fill in the title, area, type, rent, month available, description, photo (pick one or <strong>Upload your own</strong>), features, EPC, council tax band, landlord and deposit. A live preview shows the match score, all-in monthly cost and trust checks for the sample renter as you type. <strong>Add property</strong> saves it as nm-201, nm-202 and so on; renters see it straight away in their matches, on the map, in Compare and in NestBot. <strong>Edit</strong> changes it; <strong>Delete</strong> asks you to confirm, then removes it and declines any open viewing requests for it.</li>
           <li><strong>Listings and reports:</strong> "Needs review" shows reported or paused listings; "All listings" shows every home, with the reasons renters gave.
             <ul>
               <li><strong>Pause</strong> (with an optional reason) hides a listing from every renter and from NestBot straight away.</li>

@@ -46,4 +46,5 @@ export const viewingSlots = (listingId) => call('GET', `api/viewings/slots?listi
 export const myViewings = () => call('GET', 'api/me/viewings');
 export const requestViewing = (b) => call('POST', 'api/viewings', b);
 export const cancelViewing = (id) => call('POST', `api/viewings/${Number(id)}/cancel`, {});
+export const adminProperty = (b) => call('POST', 'api/admin/property', b);
 export const adminViewing = (id, action, note = '') => call('POST', 'api/admin/viewing', { id, action, note });

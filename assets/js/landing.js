@@ -2,6 +2,7 @@
 // scroll scenes whose progress is smoothed (lerped) every frame so motion stays fluid.
 // Everything has a visible resting state: if this script fails, the page still reads.
 
+import './core/live-listings.js';
 import { LISTINGS, KIND, AREAS } from './data/listings.js';
 import { evaluate, rankAll, SAMPLE_PROFILE, DEFAULT_WEIGHTS, matchLabel } from './core/engine.js';
 import { esc, gbp, reducedMotion, $, $$ } from './ui/dom.js';

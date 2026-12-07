@@ -15,7 +15,7 @@ Open **http://localhost:8787**. First time only, run `npm run seed` to create th
 |---|---|
 | `npm start` | Runs the website, API and database on port 8787 |
 | `npm run seed` | Creates or resets the demo account, with answers already filled in |
-| `npm test` | Runs 59 automated tests (matching engine, chat, API, admin, security) |
+| `npm test` | Runs 60 automated tests (matching engine, chat, API, admin, security) |
 | `npm run export-feedback` | Prints all tester feedback and listing reports, for Section E of the portfolio |
 
 ## 2. Logging in
@@ -119,8 +119,17 @@ Suggested questions appear as buttons, and answers link to the right page. The c
 ### Admin (`/admin.html`)
 For the NestMatch team only. Sign in with the **admin account** (email and password under `admin` in `server/demo-account.json`, created by `npm run seed`), then open **http://localhost:8787/admin.html** (also linked as "Admin" in the app footer). Other accounts see "Admins only"; the server checks the admin flag on every admin request.
 
-- **Overview:** viewing requests waiting, accounts, searches completed, people signed in now, listing reports, feedback responses and paused listings.
+- **Overview:** viewing requests waiting, homes added, accounts, searches completed, people signed in now, listing reports, feedback responses and paused listings.
 - **Viewing requests:** confirm or decline each request with an optional note the renter sees; a confirmed booking can still be cancelled.
+- **Properties:** add your own homes.
+  1. Click **Add property**.
+  2. Fill in the title, area, type, monthly rent, month available and a short description.
+  3. Pick a photo from the library, or **Upload your own** (JPEG, PNG or WebP; it is resized in the browser).
+  4. Tick features (bills, furnished, pets, step-free, own bathroom) and what is nearby; set EPC, council tax band, landlord and deposit. Under **Scam signals** you can tick warning signs to demo the trust checks.
+  5. Watch the live preview: the match score, all-in monthly cost and trust checks the sample renter would see.
+  6. Click **Add property**. It gets an id (nm-201, nm-202, ...) and renters see it straight away in their matches, on the map, in Compare, in bookings and in NestBot.
+  - **Edit** changes a home you added; **Delete** asks you to confirm, removes it and declines any open viewing requests for it. The 32 built-in homes cannot be edited or deleted (use **Pause** instead).
+  - On Render's free plan the database resets when the site restarts or redeploys, so added homes are removed then; add them again before a demo.
 - **Listings and reports:** "Needs review" shows reported or paused listings; "All listings" shows every home. For each one you see the reasons renters gave and how many times.
   - **Pause** (optionally with a reason) hides the listing from every renter's matches and from NestBot straight away, with "Paused by the NestMatch team" shown in their hidden-homes list.
   - **Restore** makes it live again.

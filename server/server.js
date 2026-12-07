@@ -17,6 +17,7 @@ import { LISTINGS } from '../assets/js/data/listings.js';
 import { cleanProfile } from '../assets/js/core/profile.js';
 import { chatReply, chatStatus, parseChatBody } from './chat.js';
 import { slotsFor, validSlot, MODES as VIEW_MODES } from './viewings.js';
+import { cleanProperty, setCustomListings, parsePhoto, FIRST_CUSTOM } from '../assets/js/core/property.js';
 
 const scrypt = promisify(scryptCb);
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -31,7 +32,8 @@ export async function hashPassword(password, salt) {
   const key = await scrypt(password.normalize('NFKC'), salt, 64, SCRYPT);
   return key.toString('base64');
 }
-const LISTING_IDS = new Set(LISTINGS.map((l) => l.id));
+// Built-in homes plus any an admin has added (LISTINGS is updated in place when they change).
+const LISTING_IDS = { has: (id) => typeof id === 'string' && LISTINGS.some((l) => l.id === id) };
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src https://d8j0ntlcm91z4.cloudfront.net https://d2ol7oe51mr4n9.cloudfront.net; connect-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'";
 
@@ -52,6 +54,16 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
     paused: db.prepare("SELECT listing_id FROM listing_status WHERE status = 'paused'"),
     setStatus: db.prepare('INSERT INTO listing_status (listing_id, status, note, updated_by, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(listing_id) DO UPDATE SET status = excluded.status, note = excluded.note, updated_by = excluded.updated_by, updated_at = excluded.updated_at'),
     clearReports: db.prepare('DELETE FROM reports WHERE listing_id = ?'),
+    customAll: db.prepare('SELECT id, json, updated_at, photo_type FROM custom_listings ORDER BY seq'),
+    customById: db.prepare('SELECT id, json, photo_type, updated_at FROM custom_listings WHERE id = ?'),
+    customPhoto: db.prepare('SELECT photo, photo_type, updated_at FROM custom_listings WHERE id = ? AND photo IS NOT NULL'),
+    customInsert: db.prepare('INSERT INTO custom_listings (id, json, photo, photo_type, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'),
+    customNextSeq: db.prepare("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'custom_listings'), 0) + 1 AS n"),
+    customUpdate: db.prepare('UPDATE custom_listings SET json = ?, updated_at = ? WHERE id = ?'),
+    customSetPhoto: db.prepare('UPDATE custom_listings SET photo = ?, photo_type = ?, updated_at = ? WHERE id = ?'),
+    customDelete: db.prepare('DELETE FROM custom_listings WHERE id = ?'),
+    deleteStatus: db.prepare('DELETE FROM listing_status WHERE listing_id = ?'),
+    closeViewings: db.prepare("UPDATE viewings SET status = 'declined', admin_note = 'This home was removed from NestMatch.', updated_at = ? WHERE listing_id = ? AND status IN ('requested', 'confirmed')"),
     adminCounts: db.prepare(`SELECT
       (SELECT COUNT(*) FROM users) AS users,
       (SELECT COUNT(*) FROM users WHERE is_admin = 1) AS admins,
@@ -92,6 +104,12 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
     setAttempts: db.prepare('INSERT INTO login_attempts (key, count, lock_until) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET count = excluded.count, lock_until = excluded.lock_until'),
     clearAttempts: db.prepare('DELETE FROM login_attempts WHERE key = ?'),
   };
+
+  // Admin-added homes: stored as JSON, merged into LISTINGS at start-up and after every change.
+  const customOut = (r) => ({ ...JSON.parse(r.json), id: r.id, v: r.updated_at, photo: r.photo_type ? 'upload' : JSON.parse(r.json).photo });
+  const customList = () => q.customAll.all().map(customOut);
+  const syncCustom = () => setCustomListings(customList());
+  syncCustom();
 
   // ---------- per-IP rate limits (in memory, fixed window) ----------
   const buckets = new Map();
@@ -300,6 +318,17 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
       return json(req, res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, '', 0) });
     }
 
+    // Public: homes added by admins, merged into the built-in list by every page.
+    if (path === '/api/listings' && method === 'GET') return json(req, res, 200, { custom: customList() });
+    const photoMatch = /^\/api\/photos\/(nm-\d{3})$/.exec(path);
+    if (photoMatch && method === 'GET') {
+      const p = q.customPhoto.get(photoMatch[1]);
+      if (!p) return json(req, res, 404, { error: 'No photo.' });
+      headers(req, res, { 'Content-Type': p.photo_type, 'Cache-Control': 'public, max-age=86400', 'Content-Disposition': 'inline' });
+      res.writeHead(200);
+      return res.end(req.method === 'HEAD' ? undefined : Buffer.from(p.photo));
+    }
+
     if (path === '/api/reports' && method === 'GET') {
       const counts = Object.fromEntries(q.reportCounts.all().map((r) => [r.listing_id, r.n]));
       const mine = session ? q.myReports.all(session.user.id).map((r) => r.listing_id) : [];
@@ -406,7 +435,8 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
         const feedback = q.feedbackAll.all().map((f) => ({ rating: f.rating, comment: f.comment, at: new Date(f.created_at).toISOString(), account: f.account === 1 }));
         const users = q.usersAll.all().map((u) => ({ email: u.email, name: u.name, createdAt: new Date(u.created_at).toISOString(), isAdmin: u.is_admin === 1, reports: u.reports, searched: u.searched > 0 }));
         const viewings = q.allViewings.all().map((v) => ({ ...viewOut(v), email: v.email, name: v.name }));
-        return json(req, res, 200, { counts: { users: c.users, admins: c.admins, sessions: c.sessions, searches: c.searches, reports: c.reports, feedback: c.feedback, viewings: viewings.filter((v) => v.status === 'requested').length }, listings, feedback, users, viewings });
+        const custom = customList();
+        return json(req, res, 200, { custom, counts: { users: c.users, admins: c.admins, sessions: c.sessions, searches: c.searches, reports: c.reports, feedback: c.feedback, viewings: viewings.filter((v) => v.status === 'requested').length }, listings, feedback, users, viewings });
       }
       if (path === '/api/admin/viewing' && method === 'POST') {
         const body = await readBody(req, 2048);
@@ -431,6 +461,45 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
           return json(req, res, 200, { ok: true, cleared: Number(r.changes) });
         }
         return json(req, res, 400, { error: 'Choose pause, restore or clear-reports.' });
+      }
+      // Add, edit or delete a home. Photos arrive as a data: URL, are checked by their bytes and kept in the database.
+      if (path === '/api/admin/property' && method === 'POST') {
+        const body = await readBody(req, 1024 * 1024);
+        const now = Date.now();
+        const existing = typeof body.id === 'string' ? q.customById.get(body.id) : null;
+        if (body.action === 'delete') {
+          if (!existing) return json(req, res, 404, { error: 'Only homes added here can be deleted.' });
+          q.customDelete.run(existing.id); q.clearReports.run(existing.id); q.deleteStatus.run(existing.id); q.closeViewings.run(now, existing.id);
+          syncCustom();
+          return json(req, res, 200, { ok: true });
+        }
+        if (body.action !== 'create' && body.action !== 'update') return json(req, res, 400, { error: 'Choose create, update or delete.' });
+        if (body.action === 'update' && !existing) return json(req, res, 404, { error: 'Only homes added here can be edited.' });
+        const wantsUpload = body.property && body.property.photo === 'upload';
+        let photo = null;
+        if (body.photoData) {
+          photo = parsePhoto(body.photoData);
+          if (!photo) return json(req, res, 400, { field: 'photo', error: 'Use a JPEG, PNG or WebP photo under 700 KB.' });
+        }
+        const hasStoredPhoto = existing && existing.photo_type;
+        if (wantsUpload && !photo && !hasStoredPhoto) return json(req, res, 400, { field: 'photo', error: 'Choose a photo to upload, or pick one from the library.' });
+        const clean = cleanProperty(body.property || {});
+        if (!clean.ok) return json(req, res, 400, { error: 'Check the highlighted fields.', fields: clean.errors });
+        const stored = JSON.stringify({ ...clean.value, photo: wantsUpload ? 'upload' : clean.value.photo });
+        let id;
+        if (body.action === 'create') {
+          const n = q.customNextSeq.get().n;
+          if (FIRST_CUSTOM + n - 1 > 999) return json(req, res, 409, { error: 'The prototype holds up to 799 added homes.' });
+          id = `nm-${FIRST_CUSTOM + n - 1}`;
+          q.customInsert.run(id, stored, photo ? photo.bytes : null, photo ? photo.type : null, session.user.id, now, now);
+        } else {
+          id = existing.id;
+          q.customUpdate.run(stored, now, id);
+          if (photo) q.customSetPhoto.run(photo.bytes, photo.type, now, id);
+          else if (!wantsUpload && hasStoredPhoto) q.customSetPhoto.run(null, null, now, id);
+        }
+        syncCustom();
+        return json(req, res, body.action === 'create' ? 201 : 200, { ok: true, property: customOut(q.customById.get(id)) });
       }
       return json(req, res, 404, { error: 'Not found.' });
     }

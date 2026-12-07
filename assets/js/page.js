@@ -1,4 +1,5 @@
 // Shared entry for reading pages (privacy notice, 404): motion layer, NestBot, contents highlighting.
+import './core/live-listings.js';
 import { initMotion } from './ui/motion.js';
 import { mountChat } from './ui/chat.js';
 

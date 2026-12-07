@@ -1,15 +1,21 @@
 // NestMatch admin dashboard. Every request is checked on the server (session + admin flag);
 // this page only decides what to show.
 
+import './core/live-listings.js';
 import * as api from './core/api.js';
 import { LISTINGS, KIND, AREAS } from './data/listings.js';
 import { esc, toast, reducedMotion, $, $$ } from './ui/dom.js';
 import { initMotion, refresh } from './ui/motion.js';
 import { longDay, MODE_LABEL, statusPill } from './ui/booking.js';
+import { setCustomListings } from './core/property.js';
+import { EMPTY, formHTML, readForm, previewHTML, shrinkPhoto } from './ui/property-form.js';
 
 const main = $('#main');
 const announce = (m) => { const a = $('#announcer'); a.textContent = ''; setTimeout(() => { a.textContent = m; }, 30); };
-const byId = Object.fromEntries(LISTINGS.map((l) => [l.id, l]));
+let byId = Object.fromEntries(LISTINGS.map((l) => [l.id, l]));
+let editing = null; // null = form closed, '' = adding, 'nm-2xx' = editing
+let uploadData = ''; // resized photo waiting to be sent
+const armedDelete = new Map();
 const RATINGS = ['Very useful', 'Somewhat', 'Not really'];
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 let data = null;
@@ -41,7 +47,9 @@ async function load(first = false, { flip = false } = {}) {
     return;
   }
   data = r;
-  if (first) renderAll(); else { renderStats(false); renderViewings(); renderModeration({ flip }); renderFeedback(false); renderUsers(); }
+  setCustomListings(r.custom || []);
+  byId = Object.fromEntries(LISTINGS.map((l) => [l.id, l]));
+  if (first) renderAll(); else { renderStats(false); renderViewings(); renderProperties(); renderModeration({ flip }); renderFeedback(false); renderUsers(); }
 }
 
 function renderAll() {
@@ -54,6 +62,14 @@ function renderAll() {
     <section class="panel" id="viewings" aria-labelledby="view-title" data-reveal>
       <div class="panel-head"><div><h2 id="view-title">Viewing requests</h2><p class="muted small">Confirm or decline each request. The renter sees the status and your note on their viewing plan and account page.</p></div></div>
       <ul class="rows" id="view-rows"></ul>
+    </section>
+    <section class="panel" id="properties" aria-labelledby="prop-title" data-reveal>
+      <div class="panel-head">
+        <div><h2 id="prop-title">Properties</h2><p class="muted small">Add homes to NestMatch. They are ranked, costed and scam-checked like every other home, and renters see them straight away.</p></div>
+        <button class="btn btn-sm btn-primary" data-act="pf-new">Add property</button>
+      </div>
+      <div id="pf-wrap"></div>
+      <ul class="rows" id="prop-rows"></ul>
     </section>
     <section class="panel" id="moderation" aria-labelledby="mod-title" data-reveal>
       <div class="panel-head">
@@ -77,7 +93,7 @@ function renderAll() {
       <div class="panel-head"><div><h2 id="users-title">Accounts</h2><p class="muted small">Newest first. Passwords are stored only as scrypt hashes and are never shown.</p></div></div>
       <div class="table-wrap" data-lenis-prevent><table class="users"><thead><tr><th scope="col">Email</th><th scope="col">Name</th><th scope="col">Joined</th><th scope="col">Search done</th><th scope="col">Reports sent</th><th scope="col">Role</th></tr></thead><tbody id="user-rows"></tbody></table></div>
     </section>`;
-  renderStats(true); renderViewings(); renderModeration(); renderFeedback(true); renderUsers();
+  renderStats(true); renderViewings(); renderProperties(); renderModeration(); renderFeedback(true); renderUsers();
   refresh(main);
 }
 
@@ -85,7 +101,7 @@ function renderStats(animate) {
   const c = data.counts;
   const paused = data.listings.filter((l) => l.status.status === 'paused').length;
   const tiles = [
-    ['Viewing requests', c.viewings || 0], ['Accounts', c.users], ['Searches completed', c.searches], ['Signed in now', c.sessions],
+    ['Viewing requests', c.viewings || 0], ['Homes added', (data.custom || []).length], ['Accounts', c.users], ['Searches completed', c.searches], ['Signed in now', c.sessions],
     ['Listing reports', c.reports], ['Feedback responses', c.feedback], ['Paused listings', paused],
   ];
   $('#stats').innerHTML = tiles.map(([k, v], i) => `<div class="stat" data-reveal data-d="${i * 60}"><span class="stat-n num" ${animate ? `data-count="${v}"` : ''}>${animate ? 0 : v}</span><span class="stat-k">${k}</span></div>`).join('');
@@ -102,7 +118,7 @@ function rowHTML(item) {
   return `<li class="row${paused ? ' is-paused' : ''}" data-id="${item.id}">
     <div class="row-photo">${l.img ? `<img src="${esc(l.img)}" alt="" width="1600" height="893" loading="lazy" data-crop="${esc(l.crop)}" data-flip="${l.flip ? 1 : 0}">` : '<span class="no-img">No photo</span>'}</div>
     <div class="row-main">
-      <h3>${esc(l.title)}</h3>
+      <h3>${esc(l.title)}${l.custom ? ' <span class="pill pill-plain">Added</span>' : ''}</h3>
       <p class="muted small">${esc(l.id)} · ${esc(l.area)} · zone ${AREAS[l.area].zone} · ${KIND[l.kind]} · £${l.rent.toLocaleString('en-GB')} rent · ${esc(l.landlord)}</p>
       ${l.policyBlock ? `<p class="small policy">Removed automatically: ${esc(l.policyBlock)}</p>` : ''}
       ${reasons ? `<ul class="reasons">${reasons}</ul>` : '<p class="small muted">No reports from renters.</p>'}
@@ -193,6 +209,104 @@ function renderViewings() {
   $$('#view-rows img[data-crop]').forEach((img) => { img.style.objectPosition = img.dataset.crop; });
 }
 
+function renderProperties() {
+  const list = data.custom || [];
+  $('#prop-rows').innerHTML = list.length ? list.map((p) => {
+    const l = byId[p.id];
+    if (!l) return '';
+    const armedDel = armedDelete.has(p.id);
+    return `<li class="row" data-pid="${p.id}">
+      <div class="row-photo">${l.img ? `<img src="${esc(l.img)}" alt="" width="1600" height="893" loading="lazy" data-crop="${esc(l.crop)}" data-flip="0">` : ''}</div>
+      <div class="row-main">
+        <h3>${esc(l.title)}</h3>
+        <p class="muted small">${esc(l.id)} · ${esc(l.area)} · ${KIND[l.kind]} · £${l.rent.toLocaleString('en-GB')} rent · ${esc(l.landlord)}</p>
+        <p class="small">${esc(l.blurb)}</p>
+        <p class="small muted">Updated ${esc(fmtDate(new Date(p.v).toISOString()))}</p>
+      </div>
+      <div class="row-side">
+        <span class="pill pill-good">Live</span>
+        <div class="row-actions">
+          <a class="btn btn-sm" href="app.html#plan-${p.id}">View</a>
+          <button class="btn btn-sm" data-act="pf-edit" data-id="${p.id}">Edit</button>
+          <button class="btn btn-sm btn-danger${armedDel ? ' armed' : ''}" data-act="pf-delete" data-id="${p.id}">${armedDel ? 'Confirm: delete' : 'Delete'}</button>
+        </div>
+      </div>
+    </li>`;
+  }).join('') : '<li class="empty"><h3>No added homes yet</h3><p class="muted small">Use "Add property" to list a new home. It appears in renters\' matches, on the map and in NestBot as soon as you save it.</p></li>';
+  $$('#prop-rows img[data-crop]').forEach((img) => { img.style.objectPosition = img.dataset.crop; });
+}
+
+function openForm(id) {
+  editing = id;
+  uploadData = '';
+  const stored = id ? (data.custom || []).find((p) => p.id === id) : null;
+  const l = id ? byId[id] : null;
+  const p = stored ? { ...EMPTY, ...stored, scheme: stored.scheme || '', img: l && l.img } : { ...EMPTY };
+  $('#pf-wrap').innerHTML = formHTML(p, id);
+  updatePreview();
+  const form = $('#pf');
+  if (!reducedMotion()) form.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+  $('[name="title"]', form).focus({ preventScroll: true });
+  form.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+}
+
+function closeForm() { editing = null; uploadData = ''; $('#pf-wrap').innerHTML = ''; }
+
+function currentUploadSrc() {
+  if (uploadData) return uploadData;
+  const l = editing ? byId[editing] : null;
+  return l && l.custom && String(l.img).startsWith('/api/photos/') ? l.img : '';
+}
+
+function updatePreview() {
+  const form = $('#pf');
+  if (!form) return;
+  $('#pf-preview').innerHTML = previewHTML(readForm(form), currentUploadSrc());
+}
+
+function showErrors(fields = {}) {
+  $$('#pf [data-err]').forEach((e) => { const m = fields[e.dataset.err]; e.hidden = !m; e.textContent = m || ''; });
+  $$('#pf [name]').forEach((i) => i.removeAttribute('aria-invalid'));
+  Object.keys(fields).forEach((k) => { const i = $(`#pf [name="${k}"]`); if (i) i.setAttribute('aria-invalid', 'true'); });
+  const first = Object.keys(fields)[0];
+  const el = first && $(`#pf [name="${first}"]`);
+  if (el) el.focus();
+}
+
+async function saveForm() {
+  const form = $('#pf');
+  const btn = $('#pf-save');
+  const property = readForm(form);
+  btn.disabled = true;
+  const r = await api.adminProperty({ action: editing ? 'update' : 'create', id: editing || undefined, property, photoData: uploadData || undefined });
+  btn.disabled = false;
+  if (!r.ok) { showErrors(r.fields || (r.field ? { [r.field]: r.error } : {})); toast(r.error || 'Could not save the property.'); return; }
+  const msg = editing ? `Saved ${r.property.title}.` : `Added ${r.property.title} as ${r.property.id}. Renters can see it now.`;
+  closeForm();
+  toast(msg); announce(msg);
+  await load();
+  const row = $(`[data-pid="${r.property.id}"]`);
+  if (row && !reducedMotion()) row.animate([{ background: 'var(--good-bg)' }, { background: 'var(--paper)' }], { duration: 1600, easing: 'ease-out' });
+}
+
+async function deleteProperty(id, button) {
+  if (!armedDelete.has(id)) {
+    armedDelete.set(id, setTimeout(() => { armedDelete.delete(id); renderProperties(); }, 4000));
+    renderProperties();
+    const again = $(`[data-act="pf-delete"][data-id="${id}"]`); if (again) again.focus();
+    return;
+  }
+  clearTimeout(armedDelete.get(id)); armedDelete.delete(id);
+  const title = byId[id] ? byId[id].title : id;
+  if (button) button.disabled = true;
+  const r = await api.adminProperty({ action: 'delete', id });
+  if (!r.ok) { if (button) button.disabled = false; toast(r.error || 'Could not delete it.'); return; }
+  if (editing === id) closeForm();
+  const msg = `Deleted ${title}. Open viewing requests for it were declined.`;
+  toast(msg); announce(msg);
+  await load();
+}
+
 function renderUsers() {
   $('#user-rows').innerHTML = data.users.map((u) => `<tr><td>${esc(u.email)}</td><td>${esc(u.name || '')}</td><td class="num">${esc(fmtDate(u.createdAt))}</td><td>${u.searched ? 'Yes' : 'No'}</td><td class="num">${u.reports}</td><td>${u.isAdmin ? '<span class="pill pill-plain">Admin</span>' : 'Renter'}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No accounts yet.</td></tr>';
 }
@@ -216,11 +330,16 @@ async function act(action, id, button) {
 }
 
 document.addEventListener('click', async (e) => {
+  if (e.target.closest('.pf-up-img') && currentUploadSrc()) { $('#pf-file').click(); }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const a = b.dataset.act;
   if (a === 'refresh') { b.disabled = true; await load(); b.disabled = false; toast('Dashboard updated.'); }
   else if (a === 'filter') { filter = b.dataset.f; renderModeration(); }
+  else if (a === 'pf-new') openForm('');
+  else if (a === 'pf-edit') openForm(b.dataset.id);
+  else if (a === 'pf-cancel') closeForm();
+  else if (a === 'pf-delete') deleteProperty(b.dataset.id, b);
   else if (a === 'pause' || a === 'restore' || a === 'clear') act(a, b.dataset.id, b);
   else if (a === 'v-confirm' || a === 'v-decline') {
     const id = Number(b.dataset.vid);
@@ -239,6 +358,20 @@ document.addEventListener('click', async (e) => {
     try { await navigator.clipboard.writeText(text); toast('Feedback copied.'); }
     catch { toast('Copy failed. Select the feedback list and copy it instead.'); }
   }
+});
+document.addEventListener('submit', (e) => { if (e.target.id === 'pf') { e.preventDefault(); saveForm(); } });
+document.addEventListener('input', (e) => { if (e.target.closest('#pf')) updatePreview(); });
+document.addEventListener('change', async (e) => {
+  if (e.target.name === 'photo' && e.target.value === 'upload' && !currentUploadSrc()) { $('#pf-file').click(); return; }
+  if (e.target.id !== 'pf-file' || !e.target.files[0]) return;
+  try {
+    uploadData = await shrinkPhoto(e.target.files[0]);
+    $('#pf-up-img').innerHTML = `<img src="${uploadData}" alt="" width="1600" height="893">`;
+    $('#pf [name="photo"][value="upload"]').checked = true;
+    showErrors({});
+    updatePreview();
+  } catch (err) { toast(err.message); }
+  e.target.value = '';
 });
 document.addEventListener('keydown', (e) => {
   const n = e.target.closest && e.target.closest('[data-note]');

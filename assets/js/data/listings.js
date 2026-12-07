@@ -115,3 +115,6 @@ export const LISTINGS = [
   L({ id: 'nm-132', photo: 'newbuild', crop: '20% 50%', title: '2-bed flat with parking, Wembley', area: 'Wembley', kind: 'two', rent: 1750, furnished: false, pets: true, epc: 'C', stepFree: true, band: 'C', landlord: 'Northwest Lets', tags: ['parking'], avail: 3, blurb: 'Unfurnished two-bed with an allocated space, close to Wembley Park station.' }),
   L({ id: 'nm-114', title: '1-bed flat, Brixton', area: 'Brixton', kind: 'one', rent: 1600, epc: 'C', band: 'B', landlord: 'Private landlord', img: null, policyBlock: 'Listing said "No DSS". Refusing renters because they receive benefits is unlawful discrimination, so NestMatch removed it.', blurb: 'No DSS.' }),
 ];
+
+// Shared with core/property.js, which builds properties added from the admin page.
+export { base as LISTING_DEFAULTS, PHOTO };

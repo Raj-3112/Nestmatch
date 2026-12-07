@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp, MAX_FAILS } from '../server/server.js';
 import { LISTINGS } from '../assets/js/data/listings.js';
+import { REPORT_REASONS } from '../assets/js/core/validation.js';
+const REPORT_REASON = REPORT_REASONS[0];
 
 let base; let app; let dir;
 const PW = 'correct horse battery 9';
@@ -332,4 +334,61 @@ test('viewing bookings: sign-in, valid slots, no double booking, cancel, admin c
   assert.equal((await a('GET', '/api/me/viewings')).viewings[0].status, 'cancelled');
   const freed = await guest('GET', '/api/viewings/slots?listingId=nm-103');
   assert.equal(freed.days[0].times.find((t) => t.time === time).free, true, 'cancelling frees the slot');
+});
+
+test('admin properties: add, show everywhere, edit, upload a photo, delete', async () => {
+  const renter = client(); await renter('POST', '/api/auth/signup', { email: 'prop-renter@example.com', password: PW });
+  const good = { title: 'Canal-side studio, Islington', area: 'Islington', kind: 'studio', rent: 1500, avail: 1, landlord: 'Regent Lets', blurb: 'Quiet studio overlooking the canal.', epc: 'B', band: 'C', scheme: 'TDS', holdingWeeks: 1, furnished: true, verified: true, tags: ['quiet', 'nope'], photo: 'studio' };
+  assert.equal((await client()('POST', '/api/admin/property', { action: 'create', property: good })).status, 401);
+  assert.equal((await renter('POST', '/api/admin/property', { action: 'create', property: good })).status, 403);
+
+  const admin = client(); await admin('POST', '/api/auth/signup', { email: 'prop-boss@example.com', password: PW });
+  app.db.prepare('UPDATE users SET is_admin = 1 WHERE email = ?').run('prop-boss@example.com');
+
+  const bad = await admin('POST', '/api/admin/property', { action: 'create', property: { ...good, title: '<b>', rent: 50, area: 'Mars' } });
+  assert.equal(bad.status, 400);
+  assert.ok(bad.fields.title && bad.fields.rent && bad.fields.area);
+
+  const made = await admin('POST', '/api/admin/property', { action: 'create', property: { ...good, title: 'Canal-side <script>studio</script>, Islington' } });
+  assert.equal(made.status, 201);
+  const id = made.property.id;
+  assert.match(id, /^nm-2\d\d$/);
+  assert.doesNotMatch(made.property.title, /[<>]/, 'markup stripped');
+  assert.deepEqual(made.property.tags, ['quiet'], 'unknown tags dropped');
+
+  // Public list, matching engine (server side), reports, viewings and NestBot all see it.
+  const pub = await client()('GET', '/api/listings');
+  assert.ok(pub.custom.some((p) => p.id === id));
+  assert.ok(LISTINGS.some((l) => l.id === id && l.custom));
+  assert.equal((await renter('POST', '/api/reports', { listingId: id, reason: REPORT_REASON })).status, 201);
+  assert.equal((await client()('GET', `/api/viewings/slots?listingId=${id}`)).status, 200);
+  const bot = await client()('POST', '/api/chat', { messages: [{ role: 'user', content: `Tell me about ${id}` }] });
+  assert.equal(bot.status, 200);
+  if (bot.source !== 'claude') assert.match(JSON.stringify(bot), /Canal-side/);
+
+  // Edit, then upload a photo (a real 1x1 PNG); a fake "photo" is refused.
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  assert.equal((await admin('POST', '/api/admin/property', { action: 'update', id, property: { ...good, photo: 'upload' }, photoData: 'data:image/png;base64,PHN2Zz4=' })).status, 400);
+  assert.equal((await admin('POST', '/api/admin/property', { action: 'update', id, property: { ...good, photo: 'upload' } })).status, 400, 'upload chosen without a photo');
+  const edited = await admin('POST', '/api/admin/property', { action: 'update', id, property: { ...good, rent: 1450, photo: 'upload' }, photoData: png });
+  assert.equal(edited.status, 200);
+  assert.equal(edited.property.rent, 1450);
+  assert.equal(edited.property.photo, 'upload');
+  const img = await fetch(`${base}/api/photos/${id}`);
+  assert.equal(img.status, 200);
+  assert.equal(img.headers.get('content-type'), 'image/png');
+  assert.equal(img.headers.get('x-content-type-options'), 'nosniff');
+
+  // Built-in homes cannot be edited or deleted here.
+  assert.equal((await admin('POST', '/api/admin/property', { action: 'update', id: 'nm-101', property: good })).status, 404);
+  assert.equal((await admin('POST', '/api/admin/property', { action: 'delete', id: 'nm-101' })).status, 404);
+
+  // Delete: gone from every list, photo gone, its id is never reused.
+  assert.equal((await admin('POST', '/api/admin/property', { action: 'delete', id })).status, 200);
+  assert.ok(!LISTINGS.some((l) => l.id === id));
+  assert.equal((await fetch(`${base}/api/photos/${id}`)).status, 404);
+  assert.equal((await renter('POST', '/api/reports', { listingId: id, reason: REPORT_REASON })).status, 400);
+  const next = await admin('POST', '/api/admin/property', { action: 'create', property: good });
+  assert.notEqual(next.property.id, id);
+  await admin('POST', '/api/admin/property', { action: 'delete', id: next.property.id });
 });
