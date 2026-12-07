@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NestMatch User Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap">
+<style>
+  /* Layout: the NestMatch world (warm paper, ink, one cobalt accent). Sticky contents rail beside
+     a single reading column; each part of the product is a white card. Deliberately single light theme. */
+  :root {
+    --paper: #f2f2f1; --white: #ffffff; --ink: #1d1d1d; --ink-2: #3a3a3a; --muted: #64645f;
+    --line: #dcdcd8; --wash: #e7e7e3; --accent: #3346ff; --accent-soft: #e6e8ff;
+    --good: #1d6b3f; --good-bg: #e2f1e7; --bad: #b3251b; --bad-bg: #fbe3e0;
+    --font: 'Inter', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--font); letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(51,70,255,.2); }
+  a { color: var(--ink); text-underline-offset: .2em; text-decoration-color: #a9a9a6; }
+  a:hover { text-decoration-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
+  h1 { font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.4rem); font-weight: 750; letter-spacing: -0.05em; line-height: .95; }
+  h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); font-weight: 650; }
+  h3 { font-size: 1.08rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; }
+  p { margin: 0; text-wrap: pretty; }
+  code, kbd { font-family: var(--mono); font-size: .86em; background: var(--wash); padding: 1px 6px; border-radius: 6px; }
+  .muted { color: var(--muted); }
+
+  .page { max-width: 1180px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: clamp(32px, 6vw, 80px) 64px; }
+  .hero { display: grid; gap: 18px; padding-bottom: clamp(28px, 5vw, 56px); }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -0.04em; }
+  .mark { width: 26px; height: 14px; border-radius: 999px; background: var(--ink); position: relative; }
+  .mark::after { content: ""; position: absolute; inset: 3px 9px; border-radius: 999px; background: var(--accent); }
+  .lede { font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); color: var(--ink-2); max-width: 44rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-size: .85rem; font-weight: 550; }
+  .chip b { color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+  .toc { position: sticky; top: 24px; display: grid; gap: 2px; padding-left: 14px; border-left: 1px solid var(--line); font-size: .92rem; }
+  .toc a { padding: 6px 8px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
+  .toc a:hover { color: var(--ink); background: var(--wash); }
+  .content { display: grid; gap: 18px; min-width: 0; }
+
+  .card { background: var(--white); border-radius: 24px; padding: clamp(20px, 3vw, 34px); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 4px 30px rgba(0,0,0,.06); display: grid; gap: 16px; min-width: 0; }
+  .card > p, .card li { max-width: 68ch; color: var(--ink-2); }
+  .card ul, .card ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+  .card strong { color: var(--ink); }
+  .sub { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+  .cmds { display: grid; gap: 8px; }
+  .cmd { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 10px 14px; border-radius: 14px; background: var(--paper); }
+  .cmd code { background: transparent; padding: 0; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .cmd span { color: var(--ink-2); font-size: .94rem; }
+  .shell { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--ink); color: #fff; font: 500 .95rem/1.4 var(--mono); overflow-x: auto; }
+  .shell button { flex: none; border: 0; border-radius: 999px; padding: 7px 14px; background: #fff; color: var(--ink); font: 600 .8rem var(--font); cursor: pointer; }
+  .shell button:active { transform: scale(.97); }
+
+  .logins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .login { padding: 16px; border-radius: 16px; background: var(--paper); display: grid; gap: 6px; align-content: start; }
+  .login .tag { justify-self: start; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 650; }
+  .t-renter { background: var(--accent-soft); color: var(--accent); }
+  .t-admin { background: var(--ink); color: #fff; }
+  .t-guest { background: var(--wash); color: var(--ink-2); }
+  .login p { font-size: .92rem; color: var(--ink-2); }
+  .note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); font-size: .92rem; color: var(--ink-2); }
+  .note b { color: var(--accent); }
+
+  .sections { display: grid; gap: 8px; }
+  .sec { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 16px; padding: 12px 14px; border-radius: 14px; background: var(--paper); }
+  .sec h3 { font-size: .98rem; }
+  .sec p { font-size: .94rem; color: var(--ink-2); }
+
+  .steps { counter-reset: s; list-style: none; padding: 0 !important; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 650; margin-top: 1px; }
+
+  .asks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .asks span { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); font-size: .88rem; font-weight: 500; }
+
+  .script { display: grid; gap: 8px; }
+  .beat { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--paper); }
+  .beat .t { font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .beat p { font-size: .94rem; color: var(--ink-2); }
+  .beat strong { color: var(--ink); }
+
+  .fix { display: grid; gap: 8px; }
+  .fix div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--paper); font-size: .94rem; }
+  .fix b { font-weight: 600; }
+  .fix span { color: var(--ink-2); }
+
+  footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+
+  .reveal { animation: rise 700ms cubic-bezier(.16,1,.3,1) both; }
+  .hero > *:nth-child(2) { animation-delay: 60ms; } .hero > *:nth-child(3) { animation-delay: 120ms; } .hero > *:nth-child(4) { animation-delay: 180ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } html { scroll-behavior: auto; } }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .toc { position: static; display: flex; flex-wrap: wrap; border-left: 0; padding-left: 0; gap: 6px; }
+    .toc a { background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+    .logins { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .cmd, .sec, .fix div, .beat { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+
+  .creds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cred { padding: 16px; border-radius: 16px; background: var(--paper); display: grid; gap: 10px; align-content: start; }
+  .cred .tag { justify-self: start; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 650; }
+  .cred dl { margin: 0; display: grid; gap: 6px; }
+  .cred dl div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .cred dt { color: var(--muted); font-size: .85rem; }
+  .cred dd { margin: 0; white-space: nowrap; font-family: var(--mono); font-size: .86rem; font-weight: 600; color: var(--ink); background: var(--white); padding: 3px 8px; border-radius: 8px; overflow-wrap: anywhere; }
+  .cred p { font-size: .88rem; color: var(--ink-2); }
+  /* ---------- Print (A4) ---------- */
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  @media print {
+    html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-size: 10.5pt; }
+    .page { max-width: none; padding: 0; }
+    .reveal { animation: none !important; }
+    .hero { padding: 0 0 8mm; break-after: avoid; }
+    h1 { font-size: 46pt; }
+    h2 { font-size: 17pt; }
+    .layout { display: block; }
+    .toc { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2mm 6mm; border: 0; padding: 4mm 5mm; margin-bottom: 6mm; background: var(--white); border-radius: 14px; break-inside: avoid; }
+    .toc::before { content: "Contents"; grid-column: 1 / -1; font-weight: 650; color: var(--ink); font-size: 10pt; }
+    .toc a { padding: 0; border: 0; background: none; border-radius: 0; color: var(--ink-2); text-decoration: none; }
+    .toc { background: var(--paper); }
+    .content { display: block; }
+    .card { display: block; box-shadow: none; border: 1px solid var(--line); margin-bottom: 5mm; break-inside: auto; }
+    .card > * + * { margin-top: 3.5mm; }
+    .sections, .cmds, .script, .fix, .sub { display: block; }
+    .sections > * + *, .cmds > * + *, .script > * + *, .fix > * + * { margin-top: 2mm; }
+    .sub > * + * { margin-top: 2.5mm; }
+    #start, #bot, #demo, #matches, #booking { break-inside: avoid; }
+    #login { break-before: page; }
+    .creds { display: grid; }
+    .sec, .cmd, .beat, .fix div, .login, .note, .sub, li, .cred, .creds { break-inside: avoid; }
+    .card > h2, .sub > h3 { break-after: avoid; }
+    .logins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cmd { grid-template-columns: 52mm minmax(0, 1fr); }
+    .sec { display: flex; gap: 4mm; }
+    .sec h3 { flex: 0 0 38mm; }
+    .sec p { flex: 1; }
+    .fix div { grid-template-columns: 58mm minmax(0, 1fr); }
+    .beat { grid-template-columns: 14mm minmax(0, 1fr); }
+    .shell { white-space: nowrap; }
+    a { text-decoration: none; }
+    footer { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="page">
+  <header class="hero">
+    <span class="brand reveal"><span class="mark" aria-hidden="true"></span>NestMatch</span>
+    <h1 class="reveal">User guide</h1>
+    <p class="lede reveal">How to run NestMatch, sign in, and use every part of it: the landing page, the five-question matcher, your matches, the NestBot chat and the admin desk. NestMatch is a university prototype; every listing, landlord and price is fictional.</p>
+    <div class="facts reveal"><span class="chip"><b>5</b> pages</span><span class="chip"><b>32</b> London listings</span><span class="chip"><b>3</b> account types</span><span class="chip"><b>59</b> automated tests</span></div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Contents">
+      <a href="#start">Start it</a>
+      <a href="#login">Logging in</a>
+      <a href="#home">Home page</a>
+      <a href="#app">The app</a>
+      <a href="#matches">Your matches</a>
+      <a href="#booking">Booking a viewing</a>
+      <a href="#bot">NestBot</a>
+      <a href="#admin">Admin desk</a>
+      <a href="#demo">Demo fair script</a>
+      <a href="#trouble">If something's off</a>
+    </nav>
+
+    <main class="content">
+      <section class="card" id="start">
+        <h2>Start it</h2>
+        <p>NestMatch runs on your Mac with Node.js (version 22.13 or newer). Open Terminal and run:</p>
+        <div class="shell"><span id="cmd-start">cd ~/Desktop/raj/nestmatch &amp;&amp; npm start</span></div>
+        <p>Then open <strong>http://localhost:8787</strong> in your browser. Leave the Terminal window open while you use it.</p>
+        <div class="cmds">
+          <div class="cmd"><code>npm start</code><span>Runs the website, the API and the database on port 8787.</span></div>
+          <div class="cmd"><code>npm run seed</code><span>Creates or resets the demo renter and admin accounts. Run it once, and again if a demo goes wrong.</span></div>
+          <div class="cmd"><code>npm test</code><span>Runs all 59 automated tests: matching engine, filter coverage, chat, API, admin and security.</span></div>
+          <div class="cmd"><code>npm run export-feedback</code><span>Prints every tester's feedback and the listing reports, for Section E of the portfolio.</span></div>
+        </div>
+      </section>
+
+      <section class="card" id="login">
+        <h2>Logging in</h2>
+        <div class="logins">
+          <div class="login"><span class="tag t-renter">Demo renter</span><h3>Sam</h3><p>Opens straight onto "Your matches, Sam" with two homes shortlisted. Best for the demo fair.</p></div>
+          <div class="login"><span class="tag t-admin">Admin</span><h3>Moderation desk</h3><p>Opens <code>/admin.html</code>: reports, pausing listings, feedback and accounts.</p></div>
+          <div class="login"><span class="tag t-guest">Guest</span><h3>No account</h3><p>Everything works except saving between visits and reporting listings. Answers clear when the tab closes.</p></div>
+        </div>
+        <div class="creds">
+          <div class="cred"><span class="tag t-renter">Client (renter)</span><dl><div><dt>Email</dt><dd>sam.renter@nestmatch.example</dd></div><div><dt>Password</dt><dd>Shoreditch-Studio-1550</dd></div></dl><p>Sign in at <strong>/app.html</strong> (Sign in, top right).</p></div>
+          <div class="cred"><span class="tag t-admin">Admin</span><dl><div><dt>Email</dt><dd>admin@nestmatch.example</dd></div><div><dt>Password</dt><dd>Moderator-Desk-2027</dd></div></dl><p>Sign in the same way, then open <strong>/admin.html</strong>.</p></div>
+        </div>
+        <div class="note"><b>Test logins only.</b><span>These work only on your local copy of NestMatch. Never reuse them anywhere real. If a login stops working, run <code>npm run seed</code> to reset both accounts.</span></div>
+        <ul>
+          <li><strong>Sign in:</strong> click <strong>Sign in</strong> at the top right of the app.</li>
+          <li><strong>Your own account:</strong> choose <strong>Create account</strong>. Passwords need at least 10 characters; a short phrase works well.</li>
+          <li><strong>Security:</strong> you are signed out after 30 minutes without activity. Five wrong passwords lock the account for a minute.</li>
+        </ul>
+        <div class="sub">
+          <h3>Create a new account</h3>
+          <ol class="steps">
+            <li><p>Start the site and open <strong>http://localhost:8787/app.html#account</strong>, or click <strong>Sign in</strong> at the top right of the app.</p></li>
+            <li><p>Choose the <strong>Create account</strong> tab.</p></li>
+            <li><p>Enter a first name (optional), an email and a password of at least 10 characters. A meter shows how strong it is.</p></li>
+            <li><p>Click <strong>Create account</strong>. You are signed in straight away, and any answers you gave as a guest are saved to the new account.</p></li>
+          </ol>
+          <p>New accounts are renter accounts. To make one an admin, add its email under <code>admin</code> in <code>server/demo-account.json</code> and run <code>npm run seed</code>.</p>
+        </div>
+      </section>
+
+      <section class="card" id="home">
+        <h2>Home page</h2>
+        <p>The landing page at <code>/</code>. Every section moves with your scroll, so scroll slowly to see it.</p>
+        <div class="sections">
+          <div class="sec"><h3>Hero: NE ST</h3><p>A hairline between NE and ST opens into a window onto a home. <strong>Find my nest</strong> starts the app; the round button pauses the video.</p></div>
+          <div class="sec"><h3>Real cost</h3><p>A £1,550 Shoreditch studio's bill builds line by line (energy, water, broadband, council tax, Tube fares) to £1,891 a month all-in.</p></div>
+          <div class="sec"><h3>Homes</h3><p>The section pins and ranked homes slide sideways. Click a card to open the app with the sample renter.</p></div>
+          <div class="sec"><h3>Map</h3><p>London draws itself: the Thames, zones 1 and 2, then each area with a studio's all-in cost and minutes to Bank. Blue fits a £1,900 budget, grey goes over.</p></div>
+          <div class="sec"><h3>How it works</h3><p>Three cards stack as you scroll, each with a small animation of that step.</p></div>
+          <div class="sec"><h3>Scam checks</h3><p>A scanner sweeps a suspicious listing, its warnings appear one by one, and a "Check before you view" stamp lands.</p></div>
+          <div class="sec"><h3>Fair by design</h3><p>A statement fills in word by word: what matching never uses, and that landlords can't pay to rank higher.</p></div>
+          <div class="sec"><h3>FAQ and finale</h3><p>Four common questions, then a window of footage widens to fill the screen.</p></div>
+        </div>
+      </section>
+
+      <section class="card" id="app">
+        <h2>The app</h2>
+        <p>At <code>/app.html</code>. It starts with you, not with listings.</p>
+        <div class="sub">
+          <h3>Welcome</h3>
+          <p>Explains what NestMatch uses and never uses. Tick the consent box, then <strong>Start</strong> for your own answers or <strong>Use a sample renter</strong> for an instant demo.</p>
+        </div>
+        <div class="sub">
+          <h3>The five questions</h3>
+          <ol class="steps">
+            <li><p><strong>About you:</strong> name (optional), renter type, who's moving in, pet, move month.</p></li>
+            <li><p><strong>Money:</strong> all-in monthly budget, take-home pay and savings (both optional).</p></li>
+            <li><p><strong>Getting around:</strong> where you travel (Bank, Canary Wharf, King's Cross or home), how, days a week, longest journey.</p></li>
+            <li><p><strong>What matters:</strong> up to 3 area priorities in order, and furniture preference.</p></li>
+            <li><p><strong>Deal-breakers:</strong> anything that rules a home out, such as over budget, unfurnished or EPC below C.</p></li>
+          </ol>
+          <p>A side panel explains why each question is asked. <strong>Check your answers</strong> lets you change anything, then <strong>Show my matches</strong>.</p>
+        </div>
+      </section>
+
+      <section class="card" id="matches">
+        <h2>Your matches</h2>
+        <ul>
+          <li><strong>Tally:</strong> how many homes were checked, ranked, flagged and hidden.</li>
+          <li><strong>Tune your priorities:</strong> sliders for affordability, commute, lifestyle and fit. The list re-ranks as you move them.</li>
+          <li><strong>List / Map:</strong> on the map, tap an area to show only homes there; <strong>Show all areas</strong> clears it.</li>
+          <li><strong>Each card:</strong> photo, score out of 100, all-in monthly cost, highlights and a trust badge.
+            <ul>
+              <li><strong>Why this score</strong> opens the factor scores, the full cost breakdown, the money needed up front and every trust check. Signed-in users can <strong>Report a problem</strong> here.</li>
+              <li><strong>Shortlist</strong> saves up to 3 homes, then <strong>Compare</strong> shows them side by side.</li>
+              <li><strong>Plan a viewing</strong> opens a checklist for that home: questions, documents and the legal deposit limits.</li>
+              <li><strong>Ask NestBot</strong> asks the chat about that home.</li>
+            </ul>
+          </li>
+          <li><strong>Check before you view:</strong> homes with serious scam warnings, kept out of the ranking.</li>
+          <li><strong>Hidden homes:</strong> what was ruled out and why, including listings paused by the NestMatch team.</li>
+          <li><strong>Was this shortlist useful?:</strong> tester feedback, saved for the portfolio.</li>
+          <li><strong>Account:</strong> sign in, see everything stored about you, sign out or delete your account.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="booking">
+        <h2>Booking a viewing</h2>
+        <p>Booking is free and needs you to be signed in, so the landlord knows who is coming. NestMatch never takes payment to book a viewing.</p>
+        <ol class="steps">
+          <li><p>In <strong>Your matches</strong>, tap <strong>Plan a viewing</strong> on the home you want.</p></li>
+          <li><p>In <strong>Book a viewing</strong>, choose <strong>In person</strong> or <strong>Live video</strong>.</p></li>
+          <li><p>Pick a day in the strip (the next two weeks, Monday to Saturday) and a free time. Taken times are crossed out.</p></li>
+          <li><p>Add a message for the landlord if you like, then tap <strong>Request</strong>.</p></li>
+        </ol>
+        <div class="sections">
+          <div class="sec"><h3>Requested</h3><p>Waiting for the landlord. The home shows a "Requested viewing" badge in your matches.</p></div>
+          <div class="sec"><h3>Confirmed</h3><p>Booked. Any note from the landlord appears on the viewing plan and under <strong>Account › Your viewings</strong>.</p></div>
+          <div class="sec"><h3>Declined</h3><p>The landlord could not do that time. Book another one.</p></div>
+          <div class="sec"><h3>Cancel</h3><p>Tap <strong>Cancel viewing</strong>, then confirm. The time becomes free for others.</p></div>
+        </div>
+        <p>You can have one active request per home. Never pay a holding deposit before you have seen the home in person or on a live video call.</p>
+      </section>
+
+      <section class="card" id="bot">
+        <h2>NestBot</h2>
+        <p>The <strong>Ask NestBot</strong> button sits at the bottom right of every page (on the home page it appears once you scroll past the hero). It answers from the real listing data and, after you answer the questions, from your own matches. Suggested questions appear as buttons and answers link to the right page.</p>
+        <div class="asks"><span>How do I book a viewing?</span><span>Show my best matches</span><span>Cheapest homes under £1,300</span><span>What is Brixton like?</span><span>Compare Clapham vs Peckham</span><span>Is the Shoreditch bargain a scam?</span><span>Tell me about nm-109</span><span>How much deposit will I pay?</span><span>Do I need a guarantor?</span><span>How long is the commute to Canary Wharf?</span></div>
+        <p>The conversation lasts until you close the tab; the circular arrow starts a new one. Never type passwords or bank details into the chat.</p>
+      </section>
+
+      <section class="card" id="admin">
+        <h2>Admin desk</h2>
+        <p>Sign in with the admin account, then open <code>/admin.html</code> (also linked as "Admin" in the app footer). Other accounts see "Admins only"; the server checks admin rights on every request.</p>
+        <ul>
+          <li><strong>Overview:</strong> viewing requests waiting, accounts, searches completed, people signed in now, listing reports, feedback responses and paused listings.</li>
+          <li><strong>Viewing requests:</strong> each request with the home, the renter, the time, the type and their message. <strong>Confirm</strong> or <strong>Decline</strong> it, with an optional note the renter will see. A confirmed booking can still be cancelled.</li>
+          <li><strong>Listings and reports:</strong> "Needs review" shows reported or paused listings; "All listings" shows every home, with the reasons renters gave.
+            <ul>
+              <li><strong>Pause</strong> (with an optional reason) hides a listing from every renter and from NestBot straight away.</li>
+              <li><strong>Restore</strong> makes it live again. <strong>Clear reports</strong> asks you to confirm, then removes the reports.</li>
+            </ul>
+          </li>
+          <li><strong>Tester feedback:</strong> rating breakdown and every comment. <strong>Copy as text</strong> for Section E.</li>
+          <li><strong>Accounts:</strong> who signed up, whether they finished a search, reports sent and who is an admin. Passwords are never shown.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="demo">
+        <h2>Demo fair script</h2>
+        <p>Three minutes of demo, then two minutes of questions.</p>
+        <div class="script">
+          <div class="beat"><span class="t">0:00</span><p><strong>Home page.</strong> Let the hero open, then scroll through Real cost and the Map: "listings show rent; renters pay this".</p></div>
+          <div class="beat"><span class="t">0:40</span><p><strong>Sign in as Sam.</strong> It lands on Sam's matches.</p></div>
+          <div class="beat"><span class="t">1:00</span><p><strong>Open "Why this score"</strong> on the top home: factors, cost breakdown, trust checks. Move the Affordability slider and watch the list re-rank.</p></div>
+          <div class="beat"><span class="t">1:40</span><p><strong>Scroll to "Check before you view":</strong> the Shoreditch bargain and why it was pulled.</p></div>
+          <div class="beat"><span class="t">2:10</span><p><strong>Ask NestBot</strong> "Is the Shoreditch bargain a scam?" or "Compare Brixton and Stratford".</p></div>
+          <div class="beat"><span class="t">2:40</span><p><strong>Plan a viewing:</strong> the checklist and the legal deposit limits.</p></div>
+        </div>
+      </section>
+
+      <section class="card" id="trouble">
+        <h2>If something's off</h2>
+        <div class="fix">
+          <div><b>The page won't load</b><span>Check the Terminal still shows <code>npm start</code> running, then reload http://localhost:8787.</span></div>
+          <div><b>Demo login doesn't work</b><span>Run <code>npm run seed</code> to reset both demo accounts, then sign in again.</span></div>
+          <div><b>The hero or finale shows a plain stone colour</b><span>That footage streams from MotionSites, so it needs an internet connection.</span></div>
+          <div><b>"Accounts are offline"</b><span>The site is being served without its server (for example from Netlify). Matching and NestBot still work; run <code>npm start</code> for accounts.</span></div>
+          <div><b>Two homes show similar photos</b><span>Photos are AI-generated illustrations; a few are shared between homes of the same type, with mirrored crops.</span></div>
+        </div>
+      </section>
+
+      <footer>NestMatch is a WM9N6 coursework prototype. Listings, landlords and prices are fictional and figures are estimates, not financial or legal advice.</footer>
+    </main>
+  </div>
+</div>
+
+
+</body>
+</html>

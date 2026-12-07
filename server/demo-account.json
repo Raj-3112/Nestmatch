@@ -1,0 +1,11 @@
+{
+  "_note": "Demo account for the prototype and the live demo fair. Test values only: never reuse this password anywhere real. Create it with: npm run seed",
+  "email": "sam.renter@nestmatch.example",
+  "password": "Shoreditch-Studio-1550",
+  "name": "Sam",
+  "admin": {
+    "email": "admin@nestmatch.example",
+    "password": "Moderator-Desk-2027",
+    "name": "Admin"
+  }
+}

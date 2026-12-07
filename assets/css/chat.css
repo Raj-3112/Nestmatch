@@ -1,0 +1,89 @@
+/* NestBot. The launcher is a small ink pill with a living orb; the panel grows out of the
+   corner it was opened from, messages rise in, replies write themselves word by word. */
+
+#nestbot { --nb-w: min(400px, calc(100vw - 32px)); position: fixed; z-index: 70; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-family: var(--font); view-transition-name: nestbot; }
+.nb-launch { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px 0 8px; border-radius: 999px; border: 0; background: var(--ink); color: #fff; font: 550 .95rem var(--font); letter-spacing: -.01em; cursor: pointer; box-shadow: 0 10px 30px -10px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.15);
+  transition: transform 300ms var(--ease-out), opacity 250ms var(--ease-out), box-shadow 300ms var(--ease-out); animation: nb-in 900ms var(--ease-swift) 1.2s backwards; }
+@keyframes nb-in { from { opacity: 0; transform: translateY(24px) scale(.9); } }
+.nb-launch:active { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) { .nb-launch:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -12px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.15); } }
+#nestbot.open .nb-launch { opacity: 0; transform: scale(.85); pointer-events: none; }
+
+/* The orb: three soft dots breathing around a core, the bot's one ambient loop */
+.nb-orb { position: relative; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7d8bff, var(--accent) 60%, #1d2bd6); flex: none; overflow: hidden; }
+.nb-orb i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff; top: 50%; left: 50%; margin: -2.5px; animation: nb-orbit 3.2s cubic-bezier(.45,0,.55,1) infinite; }
+.nb-orb i:nth-child(2) { animation-delay: -1.07s; opacity: .8; }
+.nb-orb i:nth-child(3) { animation-delay: -2.13s; opacity: .6; }
+@keyframes nb-orbit { 0% { transform: rotate(0deg) translateX(8px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(8px) rotate(-360deg); } }
+
+.nb-panel { position: absolute; right: 0; bottom: 0; width: var(--nb-w); height: min(620px, calc(100dvh - 32px - env(safe-area-inset-top, 0px))); display: grid; grid-template-rows: auto 1fr auto auto; background: #fbfbfa; border-radius: 26px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.08); overflow: hidden; transform-origin: 100% 100%;
+  transition: transform 520ms var(--ease-swift), opacity 360ms var(--ease-out), clip-path 520ms var(--ease-swift), filter 360ms var(--ease-out); clip-path: inset(0 round 26px); }
+.nb-panel.opening { transform: translateY(16px) scale(.6); opacity: 0; filter: blur(8px); clip-path: inset(70% 0 0 40% round 26px); }
+.nb-panel.closing { transform: translateY(10px) scale(.8); opacity: 0; filter: blur(4px); transition-duration: 240ms; }
+
+.nb-head { display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 16px; border-bottom: 1px solid var(--line); }
+.nb-head > div { flex: 1; min-width: 0; }
+.nb-head h2 { font-size: 1rem; letter-spacing: -.02em; line-height: 1.2; }
+.nb-status { font-size: .78rem; color: var(--muted); }
+.nb-icon { width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; transition: background-color 200ms var(--ease-state); }
+.nb-icon:hover { background: var(--wash); }
+.nb-icon svg { width: 18px; height: 18px; }
+
+.nb-log { overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; scroll-padding-bottom: 12px; }
+.nb-msg { display: grid; gap: 6px; max-width: 88%; transition: opacity 420ms var(--ease-swift), transform 480ms var(--ease-swift), filter 420ms var(--ease-swift); }
+.nb-msg.enter { opacity: 0; transform: translateY(14px) scale(.97); filter: blur(4px); }
+.nb-msg.me { align-self: flex-end; transform-origin: 100% 100%; }
+.nb-msg.bot { align-self: flex-start; transform-origin: 0 100%; }
+.nb-bubble { padding: 10px 14px; border-radius: 18px; font-size: .92rem; line-height: 1.5; overflow-wrap: anywhere; }
+.nb-msg.me .nb-bubble { background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+.nb-msg.bot .nb-bubble { background: var(--wash); color: var(--ink); border-bottom-left-radius: 6px; }
+.nb-bubble p + p, .nb-bubble p + ul, .nb-bubble ul + p { margin-top: 8px; }
+.nb-bubble ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.nb-bubble li.sub { margin-left: 14px; list-style: circle; color: var(--ink-2); }
+.nb-bubble strong { font-weight: 650; }
+.nb-w { opacity: 0; filter: blur(3px); transition: opacity 260ms var(--ease-out), filter 260ms var(--ease-out); }
+.nb-w.on { opacity: 1; filter: none; }
+.nb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.nb-act { display: inline-flex; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: .84rem; font-weight: 550; text-decoration: none; color: var(--ink); transition: border-color 200ms var(--ease-state), transform 160ms var(--ease-out); animation: nb-pop 500ms var(--ease-swift) backwards; }
+.nb-act:hover { border-color: var(--ink); }
+.nb-act:active { transform: scale(.97); }
+.nb-typing .nb-bubble { display: flex; gap: 5px; padding: 14px 16px; }
+.nb-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: nb-dot 1.1s var(--ease-in-out) infinite; }
+.nb-typing i:nth-child(2) { animation-delay: .15s; }
+.nb-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes nb-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-5px); opacity: 1; } }
+.nb-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.nb-chip { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 12px; border-radius: 999px; font: 500 .84rem var(--font); cursor: pointer; animation: nb-pop 500ms var(--ease-swift) backwards; animation-delay: calc(var(--i, 0) * 60ms + 100ms); transition: border-color 200ms var(--ease-state), background-color 200ms var(--ease-state), transform 160ms var(--ease-out); }
+.nb-chip:hover { border-color: var(--ink); }
+.nb-chip:active { transform: scale(.96); }
+@keyframes nb-pop { from { opacity: 0; transform: translateY(8px) scale(.94); } }
+
+.nb-form { display: flex; align-items: flex-end; gap: 8px; margin: 8px 10px 4px; padding: 6px 6px 6px 14px; background: #fff; border-radius: 22px; box-shadow: 0 0 0 1px var(--line); transition: box-shadow 200ms var(--ease-state); }
+.nb-form:focus-within { box-shadow: 0 0 0 1.5px var(--ink), 0 6px 20px -10px rgba(0,0,0,.25); }
+.nb-form textarea { flex: 1; min-height: 38px; max-height: 140px; border: 0; padding: 9px 0; resize: none; background: transparent; font: 400 .95rem/1.4 var(--font); color: var(--ink); box-shadow: none; outline: none; }
+.nb-form textarea:focus-visible { box-shadow: none; outline: none; }
+.nb-send { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; transition: transform 200ms var(--ease-out), opacity 200ms; }
+.nb-send svg { width: 17px; height: 17px; }
+.nb-send:active { transform: scale(.92); }
+.nb-form.busy .nb-send { opacity: .4; pointer-events: none; }
+.nb-foot { font-size: .72rem; color: var(--muted); text-align: center; padding: 2px 12px 10px; }
+
+@media (max-width: 640px) {
+  .nb-launch-t { display: none; }
+  .nb-launch { padding: 0 8px; width: 52px; justify-content: center; }
+  .nb-panel { height: min(78dvh, 620px); }
+}
+/* Keep the shortlist tray clear of the launcher */
+.app .tray { margin-right: 0; }
+@media (max-width: 640px) { .app .tray { left: 16px; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-launch, .nb-chip, .nb-act { animation: none; }
+  .nb-orb i { animation: none; }
+  .nb-orb i:nth-child(1) { transform: translateX(-8px); } .nb-orb i:nth-child(3) { transform: translateX(8px); }
+  .nb-typing i { animation: none; }
+  .nb-panel, .nb-msg { transition: none; }
+  .nb-w { opacity: 1; filter: none; }
+}
+#nestbot.nb-away .nb-launch { opacity: 0; transform: translateY(24px) scale(.9); pointer-events: none; }
+@media (max-width: 640px) { .app .tray { max-width: calc(100vw - 100px); } }

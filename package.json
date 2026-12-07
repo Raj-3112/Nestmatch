@@ -1,0 +1,20 @@
+{
+  "name": "nestmatch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NestMatch: user-first rental matching prototype (WM9N6 coursework).",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --no-warnings server/server.js",
+    "test": "node --no-warnings --test tests/*.test.mjs",
+    "export-feedback": "node --no-warnings server/export-feedback.js",
+    "seed": "node --no-warnings server/seed.js",
+    "coverage": "node --no-warnings tests/coverage.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

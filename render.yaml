@@ -1,0 +1,24 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Creates one Node web service for NestMatch (website, API, SQLite database and NestBot).
+services:
+  - type: web
+    name: nestmatch
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    # Creates the demo accounts (passwords from the environment below), then starts the server.
+    startCommand: npm run seed && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY       # Render serves over HTTPS: Secure cookies + HSTS
+        value: "1"
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_RENTER_PASSWORD   # you type these in Render's dashboard; they are not stored in the code
+        sync: false
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY      # optional: leave empty to use NestBot's built-in assistant
+        sync: false

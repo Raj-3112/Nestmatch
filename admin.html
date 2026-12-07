@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin | NestMatch</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="same-origin">
+  <meta name="theme-color" content="#f2f2f1">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap">
+  <link rel="stylesheet" href="assets/vendor/lenis.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <script src="assets/js/boot.js"></script>
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
+  <script type="module" src="assets/js/admin.js"></script>
+</head>
+<body class="admin">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="NestMatch home"><span class="brand-mark" aria-hidden="true"></span>NestMatch<sup>™</sup><span class="admin-tag">Admin</span></a>
+      <nav class="nav" aria-label="Admin">
+        <a class="hide-sm" href="#viewings">Viewings</a>
+        <a class="hide-sm" href="#moderation">Moderation</a>
+        <a class="hide-sm" href="#feedback">Feedback</a>
+        <a class="hide-sm" href="#users">Users</a>
+        <a class="btn btn-sm" href="app.html#account" id="admin-who">Account</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap admin-main" tabindex="-1">
+    <p class="loading muted">Loading the admin dashboard…</p>
+    <noscript><p>The admin dashboard needs JavaScript.</p></noscript>
+  </main>
+  <div class="live sr-only" aria-live="polite" id="announcer"></div>
+</body>
+</html>
