@@ -1,0 +1,7 @@
+# Static backup of NestMatch (no server: sign-in, booking and admin show as offline).
+[build]
+  command = "node scripts/build-static.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
