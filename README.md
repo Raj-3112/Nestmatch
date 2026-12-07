@@ -41,12 +41,22 @@ docs/              FEATURES.md, SEO_AUDIT.md, SECURITY_AUDIT.md
 
 The matching logic, input rules and listing data are plain ES modules shared by the browser and the server, so both always agree.
 
-## Deploy
+## Deploy (Render, free)
 
-- **Full version (accounts, shared reports):** any Node host with a persistent disk, for example Render, Railway or Fly.io. Start command `npm start`, set `TRUST_PROXY=1` so cookies are `Secure` behind HTTPS, and mount a disk at `data/`.
-- **Static only (no accounts):** upload the folder to Netlify or Cloudflare Pages. Matching works; sign-in and shared reports show as offline. `_headers` applies the security headers.
+1. Create a **private** GitHub repository called `nestmatch` (no README), then from this folder:
+   ```bash
+   git remote add origin https://github.com/YOUR-NAME/nestmatch.git
+   git push -u origin main
+   ```
+2. On [render.com](https://render.com) sign in with GitHub, choose **New › Blueprint**, pick the repository. Render reads `render.yaml`.
+3. When asked, enter `DEMO_RENTER_PASSWORD` and `DEMO_ADMIN_PASSWORD` (10+ characters each; these become the hosted demo logins). Leave `ANTHROPIC_API_KEY` empty unless you want Claude in NestBot. Click **Apply**.
+4. After the first deploy your site is at `https://nestmatch.onrender.com` (or similar).
 
-Before going live, replace the placeholder domain `nestmatch.example` in the HTML, `robots.txt` and `sitemap.xml`.
+Free-tier notes: the service sleeps after 15 minutes without visitors (the next visit takes about a minute to wake), and the SQLite database is reset on every restart or deploy, so accounts, bookings and feedback do not persist. For lasting data use a paid instance with a persistent disk mounted at `data/`.
+
+Static only (no accounts): any static host works (Netlify, Cloudflare Pages); matching and NestBot run, sign-in, booking and admin show as offline. `_headers` applies the security headers.
+
+Before a public launch, replace the placeholder domain `nestmatch.example` in the HTML, `robots.txt` and `sitemap.xml`.
 
 ## Why no framework
 
