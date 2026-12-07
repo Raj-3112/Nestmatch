@@ -22,7 +22,8 @@ if (hosted && (!process.env.DEMO_RENTER_PASSWORD || !process.env.DEMO_ADMIN_PASS
   process.exit(0);
 }
 for (const pw of [demo.password, demo.admin && demo.admin.password]) {
-  if (pw && pw.length < 10) { console.error('Demo passwords must be at least 10 characters.'); process.exit(1); }
+  // Never block the site from starting: skip the demo accounts and say why.
+  if (pw && pw.length < 10) { console.error('Demo passwords must be at least 10 characters. Demo accounts not created; the site still starts.'); process.exit(0); }
 }
 const db = openDb(process.env.DB_FILE || join(here, '..', 'data', 'nestmatch.db'));
 

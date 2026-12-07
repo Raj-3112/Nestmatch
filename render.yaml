@@ -7,7 +7,7 @@ services:
     plan: free
     buildCommand: npm install
     # Creates the demo accounts (passwords from the environment below), then starts the server.
-    startCommand: npm run seed && npm start
+    startCommand: npm run seed; npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
