@@ -19,6 +19,7 @@ export function cleanProfile(p) {
   return {
     name: cleanName(src.name),
     type: oneOf(src.type, ['student', 'graduate', 'professional', 'relocating'], d.type),
+    from: oneOf(src.from, ['abroad', 'uk', 'london'], d.from),
     household: oneOf(src.household, ['solo', 'couple'], d.household),
     pet: typeof src.pet === 'boolean' ? src.pet : d.pet,
     moveIn: intIn(src.moveIn, 0, MONTHS.length - 1, d.moveIn),

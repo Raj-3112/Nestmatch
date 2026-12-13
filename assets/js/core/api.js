@@ -38,7 +38,7 @@ export const loadData = () => call('GET', 'api/me/data');
 export const saveData = (data) => call('PUT', 'api/me/data', { data });
 export const reports = () => call('GET', 'api/reports');
 export const report = (listingId, reason) => call('POST', 'api/reports', { listingId, reason });
-export const feedback = (rating, comment) => call('POST', 'api/feedback', { rating, comment });
+export const feedback = (rating, comment, design = '', segment = '') => call('POST', 'api/feedback', { rating, comment, design, segment });
 export const myFeedback = () => call('GET', 'api/me/feedback');
 export const adminOverview = () => call('GET', 'api/admin/overview');
 export const adminListing = (listingId, action, note = '') => call('POST', 'api/admin/listing', { listingId, action, note });

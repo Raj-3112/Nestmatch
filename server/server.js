@@ -12,9 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes, scrypt as scryptCb, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { openDb } from './db.js';
-import { validEmail, normEmail, cleanName, passwordIssues, REPORT_REASONS, RATINGS } from '../assets/js/core/validation.js';
+import { validEmail, normEmail, cleanName, passwordIssues, REPORT_REASONS, RATINGS, DESIGN_RATINGS, cleanSegment } from '../assets/js/core/validation.js';
 import { LISTINGS } from '../assets/js/data/listings.js';
 import { cleanProfile } from '../assets/js/core/profile.js';
+import { cleanPlanner } from '../assets/js/core/budget.js';
+import { cleanMove } from '../assets/js/core/move.js';
 import { chatReply, chatStatus, parseChatBody } from './chat.js';
 import { slotsFor, validSlot, MODES as VIEW_MODES } from './viewings.js';
 import { cleanProperty, setCustomListings, parsePhoto, FIRST_CUSTOM } from '../assets/js/core/property.js';
@@ -73,7 +75,7 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
       (SELECT COUNT(*) FROM feedback) AS feedback`),
     reportReasons: db.prepare('SELECT listing_id, reason, COUNT(*) AS n, MAX(created_at) AS last FROM reports GROUP BY listing_id, reason'),
     statuses: db.prepare('SELECT s.listing_id, s.status, s.note, s.updated_at, u.email AS by_email FROM listing_status s LEFT JOIN users u ON u.id = s.updated_by'),
-    feedbackAll: db.prepare('SELECT f.rating, f.comment, f.created_at, CASE WHEN f.user_id IS NULL THEN 0 ELSE 1 END AS account FROM feedback f ORDER BY f.id DESC LIMIT 200'),
+    feedbackAll: db.prepare('SELECT f.rating, f.comment, f.design, f.segment, f.created_at, CASE WHEN f.user_id IS NULL THEN 0 ELSE 1 END AS account FROM feedback f ORDER BY f.id DESC LIMIT 200'),
     usersAll: db.prepare(`SELECT u.email, u.name, u.created_at, u.is_admin,
       (SELECT COUNT(*) FROM reports r WHERE r.user_id = u.id) AS reports,
       (SELECT COUNT(*) FROM user_data d WHERE d.user_id = u.id AND d.json LIKE '%"done":true%') AS searched
@@ -90,7 +92,7 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
     reportCounts: db.prepare('SELECT listing_id, COUNT(*) AS n FROM reports GROUP BY listing_id'),
     myReports: db.prepare('SELECT listing_id FROM reports WHERE user_id = ?'),
     insertReport: db.prepare('INSERT OR IGNORE INTO reports (listing_id, user_id, reason, created_at) VALUES (?, ?, ?, ?)'),
-    insertFeedback: db.prepare('INSERT INTO feedback (user_id, rating, comment, created_at) VALUES (?, ?, ?, ?)'),
+    insertFeedback: db.prepare('INSERT INTO feedback (user_id, rating, comment, design, segment, created_at) VALUES (?, ?, ?, ?, ?, ?)'),
     myFeedback: db.prepare('SELECT rating, comment, created_at FROM feedback WHERE user_id = ? ORDER BY id'),
     takenSlots: db.prepare("SELECT slot_date, slot_time FROM viewings WHERE listing_id = ? AND status IN ('requested', 'confirmed')"),
     activeViewing: db.prepare("SELECT id FROM viewings WHERE listing_id = ? AND user_id = ? AND status IN ('requested', 'confirmed')"),
@@ -248,6 +250,8 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
         if (LISTING_IDS.has(id) && Array.isArray(arr)) out.checks[id] = arr.filter((n) => Number.isInteger(n) && n >= 0 && n < 50).slice(0, 50);
       }
     }
+    if (d.planner && typeof d.planner === 'object') out.planner = cleanPlanner(d.planner);
+    if (d.move && typeof d.move === 'object') out.move = cleanMove(d.move, (id) => LISTING_IDS.has(id));
     return out;
   }
 
@@ -351,7 +355,8 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
       const body = await readBody(req, 4096);
       if (!RATINGS.includes(body.rating)) return json(req, res, 400, { error: 'Choose a rating.' });
       const comment = String(body.comment ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, 600);
-      q.insertFeedback.run(session ? session.user.id : null, body.rating, comment, Date.now());
+      const design = DESIGN_RATINGS.includes(body.design) ? body.design : '';
+      q.insertFeedback.run(session ? session.user.id : null, body.rating, comment, design, cleanSegment(body.segment), Date.now());
       return json(req, res, 201, { ok: true });
     }
 
@@ -432,7 +437,7 @@ export function createApp({ dbFile = process.env.DB_FILE || join(ROOT, 'data', '
         q.reportReasons.all().forEach((r) => { (reasons[r.listing_id] ||= []).push({ reason: r.reason, n: r.n, last: new Date(r.last).toISOString() }); });
         const statuses = Object.fromEntries(q.statuses.all().map((r) => [r.listing_id, { status: r.status, note: r.note, at: new Date(r.updated_at).toISOString(), by: r.by_email || null }]));
         const listings = LISTINGS.map((l) => ({ id: l.id, reports: counts[l.id] || 0, reasons: reasons[l.id] || [], status: statuses[l.id] ? statuses[l.id] : { status: 'active', note: '', at: null, by: null } }));
-        const feedback = q.feedbackAll.all().map((f) => ({ rating: f.rating, comment: f.comment, at: new Date(f.created_at).toISOString(), account: f.account === 1 }));
+        const feedback = q.feedbackAll.all().map((f) => ({ rating: f.rating, comment: f.comment, design: f.design || '', segment: f.segment || '', at: new Date(f.created_at).toISOString(), account: f.account === 1 }));
         const users = q.usersAll.all().map((u) => ({ email: u.email, name: u.name, createdAt: new Date(u.created_at).toISOString(), isAdmin: u.is_admin === 1, reports: u.reports, searched: u.searched > 0 }));
         const viewings = q.allViewings.all().map((v) => ({ ...viewOut(v), email: v.email, name: v.name }));
         const custom = customList();

@@ -169,7 +169,7 @@
     <span class="brand reveal"><span class="mark" aria-hidden="true"></span>NestMatch</span>
     <h1 class="reveal">User guide</h1>
     <p class="lede reveal">How to run NestMatch, sign in, and use every part of it: the landing page, the five-question matcher, your matches, the NestBot chat and the admin desk. NestMatch is a university prototype; every listing, landlord and price is fictional.</p>
-    <div class="facts reveal"><span class="chip"><b>5</b> pages</span><span class="chip"><b>32</b> London listings</span><span class="chip"><b>3</b> account types</span><span class="chip"><b>60</b> automated tests</span></div>
+    <div class="facts reveal"><span class="chip"><b>5</b> pages</span><span class="chip"><b>32</b> London listings</span><span class="chip"><b>3</b> account types</span><span class="chip"><b>72</b> automated tests</span></div>
   </header>
 
   <div class="layout">
@@ -195,7 +195,7 @@
         <div class="cmds">
           <div class="cmd"><code>npm start</code><span>Runs the website, the API and the database on port 8787.</span></div>
           <div class="cmd"><code>npm run seed</code><span>Creates or resets the demo renter and admin accounts. Run it once, and again if a demo goes wrong.</span></div>
-          <div class="cmd"><code>npm test</code><span>Runs all 60 automated tests: matching engine, filter coverage, chat, API, admin and security.</span></div>
+          <div class="cmd"><code>npm test</code><span>Runs all 72 automated tests: matching engine, budget planner, moving checklist, filter coverage, chat, API, admin and security.</span></div>
           <div class="cmd"><code>npm run export-feedback</code><span>Prints every tester's feedback and the listing reports, for Section E of the portfolio.</span></div>
         </div>
       </section>
@@ -254,8 +254,8 @@
         <div class="sub">
           <h3>The five questions</h3>
           <ol class="steps">
-            <li><p><strong>About you:</strong> name (optional), renter type, who's moving in, pet, move month.</p></li>
-            <li><p><strong>Money:</strong> all-in monthly budget, take-home pay and savings (both optional).</p></li>
+            <li><p><strong>About you:</strong> name (optional), renter type, where you are moving from (abroad, another UK city, already in London), who's moving in, pet, move month.</p></li>
+            <li><p><strong>Money:</strong> all-in monthly budget, take-home pay and savings (both optional). <strong>Work out what you can afford</strong> opens the budget planner.</p></li>
             <li><p><strong>Getting around:</strong> where you travel (Bank, Canary Wharf, King's Cross or home), how, days a week, longest journey.</p></li>
             <li><p><strong>What matters:</strong> up to 3 area priorities in order, and furniture preference.</p></li>
             <li><p><strong>Deal-breakers:</strong> anything that rules a home out, such as over budget, unfurnished or EPC below C.</p></li>
@@ -280,8 +280,35 @@
           </li>
           <li><strong>Check before you view:</strong> homes with serious scam warnings, kept out of the ranking.</li>
           <li><strong>Hidden homes:</strong> what was ruled out and why, including listings paused by the NestMatch team.</li>
-          <li><strong>Was this shortlist useful?:</strong> tester feedback, saved for the portfolio.</li>
+          <li><strong>Was this shortlist useful?:</strong> tester feedback, plus <strong>How does NestMatch look and feel to you?</strong>, sent with the renter group so the design can be checked with every target group.</li>
           <li><strong>Account:</strong> sign in, see everything stored about you, sign out or delete your account.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="budget">
+        <h2>What can I afford?</h2>
+        <p>The budget planner, under <strong>Budget</strong> in the header. Start from your pay, not from listings.</p>
+        <ol class="steps">
+          <li><p><strong>Your pay:</strong> take-home pay each month, or your yearly salary (take-home pay is then estimated).</p></li>
+          <li><p><strong>What you spend:</strong> food, phone, debts, going out and anything else. One button fills typical London amounts.</p></li>
+          <li><p><strong>What you want to save</strong> each month.</p></li>
+          <li><p><strong>Comfortable (40%)</strong> or <strong>Stretch (50%)</strong> of pay on housing.</p></li>
+        </ol>
+        <div class="sections">
+          <div class="sec"><h3>All-in budget</h3><p>What is left after spending and saving, capped at your chosen share of pay.</p></div>
+          <div class="sec"><h3>Rent to look for</h3><p>The budget minus typical bills, council tax and travel for your answers.</p></div>
+          <div class="sec"><h3>Landlord check</h3><p>Most agents want yearly income of 30 times the monthly rent. Shows if you may need a guarantor.</p></div>
+          <div class="sec"><h3>Homes that fit</h3><p>How many NestMatch homes fit and where. <strong>Use £X as my budget</strong> re-ranks your matches.</p></div>
+        </div>
+      </section>
+
+      <section class="card" id="move">
+        <h2>My move</h2>
+        <p>For after you have found a home, so NestMatch stays useful. Your progress is saved.</p>
+        <ul>
+          <li><strong>Moving checklist:</strong> before you sign, moving week, first month, and "New to the UK" or "New to London". It changes with where you are moving from (for example share code, bank account, NI number and GP for people from abroad).</li>
+          <li><strong>Key dates:</strong> pick your home, move-in date and tenancy length to see the deposit protection deadline, a common break clause date, when to decide whether to stay, and the end date.</li>
+          <li><strong>Bills check:</strong> type what you really pay and compare it with NestMatch's estimate, with tips when energy, council tax or travel runs high.</li>
         </ul>
       </section>
 
@@ -323,7 +350,7 @@
               <li><strong>Restore</strong> makes it live again. <strong>Clear reports</strong> asks you to confirm, then removes the reports.</li>
             </ul>
           </li>
-          <li><strong>Tester feedback:</strong> rating breakdown and every comment. <strong>Copy as text</strong> for Section E.</li>
+          <li><strong>Tester feedback:</strong> rating breakdown and every comment with its design rating and renter group. <strong>How each renter group sees the design</strong> compares groups. <strong>Copy as text</strong> for Section E.</li>
           <li><strong>Accounts:</strong> who signed up, whether they finished a search, reports sent and who is an admin. Passwords are never shown.</li>
         </ul>
       </section>

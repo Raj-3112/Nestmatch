@@ -101,5 +101,9 @@ export function openDb(file) {
   // Migration: admin flag on users (added after the first release).
   const cols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
   if (!cols.includes('is_admin')) db.exec('ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0');
+  // Migration: design rating and renter group on feedback (added after the DTI pitch feedback).
+  const fcols = db.prepare('PRAGMA table_info(feedback)').all().map((c) => c.name);
+  if (!fcols.includes('design')) db.exec("ALTER TABLE feedback ADD COLUMN design TEXT NOT NULL DEFAULT ''");
+  if (!fcols.includes('segment')) db.exec("ALTER TABLE feedback ADD COLUMN segment TEXT NOT NULL DEFAULT ''");
   return db;
 }

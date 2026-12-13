@@ -16,7 +16,7 @@ let byId = Object.fromEntries(LISTINGS.map((l) => [l.id, l]));
 let editing = null; // null = form closed, '' = adding, 'nm-2xx' = editing
 let uploadData = ''; // resized photo waiting to be sent
 const armedDelete = new Map();
-const RATINGS = ['Very useful', 'Somewhat', 'Not really'];
+import { RATINGS, DESIGN_RATINGS, segmentLabel } from './core/validation.js';
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 let data = null;
 let filter = 'review';
@@ -88,6 +88,11 @@ function renderAll() {
         <button class="btn btn-sm" data-act="copy-feedback">Copy as text</button>
       </div>
       <div class="fb-grid"><div class="fb-bars" id="fb-bars"></div><ol class="fb-list" id="fb-list"></ol></div>
+      <div class="design-by">
+        <h3>How each renter group sees the design</h3>
+        <p class="muted small">From "How does NestMatch look and feel to you?". If one group finds it confusing, test a change with that group before the next release.</p>
+        <div class="table-wrap" data-lenis-prevent><table class="users"><thead><tr><th scope="col">Renter group</th><th scope="col">Answers</th>${DESIGN_RATINGS.map((d) => `<th scope="col">${esc(d)}</th>`).join('')}</tr></thead><tbody id="design-rows"></tbody></table></div>
+      </div>
     </section>
     <section class="panel" id="users" aria-labelledby="users-title" data-reveal>
       <div class="panel-head"><div><h2 id="users-title">Accounts</h2><p class="muted small">Newest first. Passwords are stored only as scrypt hashes and are never shown.</p></div></div>
@@ -178,8 +183,14 @@ function renderFeedback(animate) {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { bars.forEach((b) => b.style.setProperty('--pct', b.dataset.pct)); io.disconnect(); } }), { threshold: 0.4 });
     io.observe($('#fb-bars'));
   }
+  const groups = {};
+  for (const f of fb) { if (!f.design) continue; const g = groups[f.segment || ''] || (groups[f.segment || ''] = { n: 0 }); g.n += 1; g[f.design] = (g[f.design] || 0) + 1; }
+  const segs = Object.entries(groups).sort((a, b) => b[1].n - a[1].n);
+  $('#design-rows').innerHTML = segs.length
+    ? segs.map(([s, g]) => `<tr><th scope="row">${esc(segmentLabel(s))}</th><td class="num">${g.n}</td>${DESIGN_RATINGS.map((d) => `<td class="num">${Math.round(((g[d] || 0) / g.n) * 100)}%</td>`).join('')}</tr>`).join('')
+    : `<tr><td colspan="${2 + DESIGN_RATINGS.length}" class="muted small">No design ratings yet. Testers answer it under their matches.</td></tr>`;
   $('#fb-list').innerHTML = total
-    ? fb.map((f) => `<li><div class="fb-meta"><b>${esc(f.rating)}</b><span class="muted small">${esc(fmtDate(f.at))} · ${f.account ? 'account' : 'guest'}</span></div>${f.comment ? `<p>${esc(f.comment)}</p>` : '<p class="muted small">No comment.</p>'}</li>`).join('')
+    ? fb.map((f) => `<li><div class="fb-meta"><b>${esc(f.rating)}</b><span class="muted small">${esc(fmtDate(f.at))} · ${f.account ? 'account' : 'guest'}${f.segment ? ` · ${esc(segmentLabel(f.segment))}` : ''}</span></div>${f.design ? `<p class="small">Design: ${esc(f.design)}</p>` : ''}${f.comment ? `<p>${esc(f.comment)}</p>` : '<p class="muted small">No comment.</p>'}</li>`).join('')
     : '<li class="empty"><h3>No feedback yet</h3><p class="muted small">Ask testers to use "Was this shortlist useful?" under their matches.</p></li>';
 }
 
@@ -354,7 +365,7 @@ document.addEventListener('click', async (e) => {
     await load();
   }
   else if (a === 'copy-feedback') {
-    const text = data.feedback.map((f, i) => `${i + 1}. ${f.rating} (${fmtDate(f.at)}, ${f.account ? 'account' : 'guest'})${f.comment ? `\n   ${f.comment}` : ''}`).join('\n') || 'No feedback yet.';
+    const text = data.feedback.map((f, i) => `${i + 1}. ${f.rating}${f.design ? ` | design: ${f.design}` : ''} | ${segmentLabel(f.segment)} (${fmtDate(f.at)}, ${f.account ? 'account' : 'guest'})${f.comment ? `\n   ${f.comment}` : ''}`).join('\n') || 'No feedback yet.';
     try { await navigator.clipboard.writeText(text); toast('Feedback copied.'); }
     catch { toast('Copy failed. Select the feedback list and copy it instead.'); }
   }

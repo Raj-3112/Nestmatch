@@ -51,3 +51,19 @@ export const REPORT_REASONS = [
 ];
 
 export const RATINGS = ['Very useful', 'Somewhat', 'Not really'];
+
+// Design feedback, so we can see how each target group sees the look and feel (DTI pitch feedback).
+export const DESIGN_RATINGS = ['Clear and appealing', 'It is fine', 'Confusing or off-putting'];
+const SEG_TYPE = { student: 'Student', graduate: 'Graduate', professional: 'Young professional', relocating: 'Relocating for work' };
+const SEG_FROM = { abroad: 'from abroad', uk: 'from elsewhere in the UK', london: 'already in London' };
+// A segment is "type/from", e.g. "graduate/abroad". Anything else becomes ''.
+export function cleanSegment(s) {
+  const [t, f] = String(s ?? '').split('/');
+  return t in SEG_TYPE && f in SEG_FROM ? `${t}/${f}` : '';
+}
+export function segmentLabel(s) {
+  const c = cleanSegment(s);
+  if (!c) return 'Not given';
+  const [t, f] = c.split('/');
+  return `${SEG_TYPE[t]}, ${SEG_FROM[f]}`;
+}

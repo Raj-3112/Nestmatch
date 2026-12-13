@@ -18,7 +18,7 @@ Open http://localhost:8787. The database is created at `data/nestmatch.db` on fi
 npm test
 ```
 
-Runs 60 tests: matching engine, profile cleaning, and the API (auth, CSRF, sessions, reports, feedback, file serving).
+Runs 72 tests: matching engine, budget planner, moving checklist, profile cleaning, and the API (auth, CSRF, sessions, reports, feedback, file serving).
 
 ```bash
 npm run export-feedback
@@ -32,8 +32,8 @@ Prints every tester's feedback and the listing reports, for Section E of the por
 index.html, app.html, privacy.html, 404.html   pages
 assets/css/        base (tokens, components), landing, app, doc
 assets/js/data/    listings.js: mock listings and area data
-assets/js/core/    engine.js (costs, trust, scoring), profile.js, validation.js, api.js, store.js
-assets/js/ui/      onboarding, results (results, compare, plan), account, dom helpers
+assets/js/core/    engine.js (costs, trust, scoring), budget.js (what can I afford), move.js (moving checklist, key dates, bills check), profile.js, validation.js, api.js, store.js
+assets/js/ui/      onboarding, results (results, compare, plan), planner (budget and My move), account, dom helpers
 server/            server.js (HTTP + API), db.js (SQLite schema), export-feedback.js
 tests/             engine.test.mjs, server.test.mjs
 docs/              FEATURES.md, SEO_AUDIT.md, SECURITY_AUDIT.md

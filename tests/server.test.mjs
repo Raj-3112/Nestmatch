@@ -183,6 +183,35 @@ test('feedback works for guests and is validated', async () => {
   assert.ok(n >= 1);
 });
 
+test('feedback keeps a design rating and renter group, and drops bad values', async () => {
+  const c = client();
+  assert.equal((await c('POST', '/api/feedback', { rating: 'Very useful', design: 'Clear and appealing', segment: 'graduate/abroad' })).status, 201);
+  assert.equal((await c('POST', '/api/feedback', { rating: 'Somewhat', design: '<b>wow</b>', segment: 'hacker/mars' })).status, 201);
+  const rows = app.db.prepare('SELECT design, segment FROM feedback ORDER BY id DESC LIMIT 2').all().map((r) => ({ ...r }));
+  assert.deepEqual(rows[1], { design: 'Clear and appealing', segment: 'graduate/abroad' });
+  assert.deepEqual(rows[0], { design: '', segment: '' });
+});
+
+test('budget planner and moving checklist are saved and cleaned', async () => {
+  const c = client();
+  await c('POST', '/api/auth/signup', { email: 'mover@example.com', password: PW });
+  await c('PUT', '/api/me/data', { data: {
+    profile: { from: 'abroad', income: 3000 },
+    planner: { food: 260, saving: '200', level: 'stretch', gross: -5, evil: 'x' },
+    move: { home: 'nm-101', start: '2027-01-15', months: 12, done: ['bank', 'meters', 'nope'], actual: { energy: 95, rent: 'lots' } },
+  } });
+  const got = (await c('GET', '/api/me/data')).data;
+  assert.equal(got.profile.from, 'abroad');
+  assert.equal(got.planner.food, 260); assert.equal(got.planner.saving, 200); assert.equal(got.planner.level, 'stretch');
+  assert.equal(got.planner.gross, ''); assert.equal(got.planner.evil, undefined);
+  assert.equal(got.move.home, 'nm-101'); assert.equal(got.move.start, '2027-01-15');
+  assert.deepEqual(got.move.done, ['bank', 'meters']);
+  assert.equal(got.move.actual.energy, 95); assert.equal(got.move.actual.rent, '');
+  await c('PUT', '/api/me/data', { data: { move: { home: 'nm-999', start: '2027-02-30' } } });
+  const again = (await c('GET', '/api/me/data')).data;
+  assert.equal(again.move.home, ''); assert.equal(again.move.start, '');
+});
+
 test('sign out ends the session on the server', async () => {
   const c = client();
   await c('POST', '/api/auth/signup', { email: 'out@example.com', password: PW });

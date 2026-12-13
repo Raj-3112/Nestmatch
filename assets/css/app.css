@@ -427,3 +427,54 @@ html[data-dir="back"]::view-transition-new(root) { animation-name: vt-in-left; }
   .time-grid.swap .time-chip, .book-status.fresh, .btn.armed { animation: none; }
   .book-check circle, .book-check path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* ---------- budget planner and My move (added after the DTI pitch feedback) ---------- */
+.planner, .move { display: grid; gap: 24px; }
+.pl-form { display: grid; gap: 16px; }
+.pl-form .check-group { display: grid; }
+.money-in { position: relative; display: block; }
+.money-in i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--ink-2); pointer-events: none; }
+.money-in input { padding-left: 30px; width: 100%; }
+.pl-out { display: grid; gap: 14px; align-content: start; }
+.pl-out .sum-box { grid-template-columns: 1fr; gap: 10px; }
+.pl-big { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.pl-big span { display: block; font-family: var(--font-body, inherit); font-size: 0.95rem; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-top: 6px; }
+.pl-bar { display: flex; height: 14px; border-radius: 10px; overflow: hidden; background: var(--wash); }
+.pl-bar i { width: calc(var(--w) * 1%); transition: width 500ms var(--ease-out); }
+.pl-house { background: var(--accent); } .pl-spend { background: #f0a23b; } .pl-save { background: var(--good); } .pl-free { background: var(--line); }
+.pl-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.pl-key li { display: flex; align-items: center; gap: 6px; }
+.pl-key i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.pl-steps { margin: 0; display: grid; gap: 4px; }
+.pl-steps div { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; }
+.pl-steps dt { color: var(--ink-2); } .pl-steps dd { margin: 0; }
+.pl-steps .tot { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 700; }
+.pl-steps .tot dt { color: inherit; }
+.pl-lord.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: var(--warn-bg); }
+.pl-areas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pl-areas li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); }
+.pl-empty { grid-template-columns: 1fr; }
+.mv-progress { display: grid; gap: 6px; }
+.mv-track { height: 10px; border-radius: 10px; background: var(--wash); overflow: hidden; }
+.mv-track i { --w: 0; display: block; height: 100%; background: var(--good); transform-origin: left; transform: scaleX(calc(var(--w) / 100)); transition: transform 500ms var(--ease-out); }
+.mv-setup { grid-template-columns: 1fr; }
+.mv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mv-dates { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 14px; }
+.mv-dates li { display: grid; gap: 2px; position: relative; }
+.mv-dates li::before { content: ''; position: absolute; left: -21px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); }
+.mv-dates li.next::before { background: var(--accent); border-color: var(--accent); }
+.mv-dates li.past { opacity: 0.6; }
+.mv-dates li.past::before { background: var(--good); border-color: var(--good); }
+.mv-bills { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.mv-bills caption { text-align: left; padding-bottom: 6px; }
+.mv-bills th, .mv-bills td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+.mv-bills td.num, .mv-bills thead th:nth-child(2), .mv-bills thead th:nth-child(4) { text-align: right; }
+.mv-bills input { width: 100%; max-width: 90px; padding: 6px 8px; }
+.mv-bills tfoot th, .mv-bills tfoot td { font-weight: 700; border-bottom: 0; }
+.notice-sm { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 10px; margin-top: 8px; }
+.fb-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.fb-form legend { font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; }
+.res-links { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 960px) { .planner .plan-grid > .pl-out { order: -1; } }
+@media (max-width: 560px) { .mv-row { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .pl-bar i, .mv-track i { transition: none; } }

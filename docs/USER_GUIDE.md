@@ -15,7 +15,7 @@ Open **http://localhost:8787**. First time only, run `npm run seed` to create th
 |---|---|
 | `npm start` | Runs the website, API and database on port 8787 |
 | `npm run seed` | Creates or resets the demo account, with answers already filled in |
-| `npm test` | Runs 60 automated tests (matching engine, chat, API, admin, security) |
+| `npm test` | Runs 72 automated tests (matching engine, budget planner, moving checklist, chat, API, admin, security) |
 | `npm run export-feedback` | Prints all tester feedback and listing reports, for Section E of the portfolio |
 
 ## 2. Logging in
@@ -62,8 +62,8 @@ The landing page. Scroll through it; each section animates with the scroll.
 **Welcome:** explains what is used and never used. Tick the consent box, then **Start** (your own answers) or **Use a sample renter** (instant demo).
 
 **Five questions:**
-1. **About you:** name (optional), renter type, who's moving in, pet, move month.
-2. **Money:** all-in monthly budget, take-home pay (optional), savings (optional).
+1. **About you:** name (optional), renter type, where you are moving from (abroad, another UK city, or already in London), who's moving in, pet, move month.
+2. **Money:** all-in monthly budget, take-home pay (optional), savings (optional). Not sure of your budget? The **Work out what you can afford** link opens the budget planner.
 3. **Getting around:** where you travel (Bank, Canary Wharf, King's Cross or home), how, days a week, longest journey.
 4. **What matters:** up to 3 area priorities in order, and furniture preference.
 5. **Deal-breakers:** anything that rules a home out (over budget, unfurnished, EPC below C, no step-free access, and more).
@@ -81,11 +81,22 @@ The side panel shows why each question is asked and your profile so far. **Check
   - **Ask NestBot:** asks the chat about that home.
 - **Check before you view:** homes with serious scam warnings, kept out of the ranking.
 - **Hidden homes:** what was ruled out and why.
-- **Was this shortlist useful?:** tester feedback, saved for the portfolio.
+- **Was this shortlist useful?:** tester feedback, saved for the portfolio. It also asks **How does NestMatch look and feel to you?** and sends the renter group (for example "Graduate, from abroad") so design can be checked with every target group.
+
+**What can I afford? (`#budget`, "Budget" in the header):** a budget planner. Enter take-home pay (or your yearly salary, and it estimates take-home pay), what you spend each month (food, phone, debts, going out, anything else; **Fill the empty boxes with typical London amounts** helps) and a saving goal, then choose **Comfortable (40%)** or **Stretch (50%)**. It shows:
+- the most you can spend on a home each month, all-in, and which limit set it (what is left after spending and saving, or the share of pay);
+- the rent to look for once typical bills, council tax and travel are taken off;
+- a **landlord income check** (most agents want yearly income of 30 times the monthly rent), with a guarantor note if this is the tighter limit;
+- how many NestMatch homes fit and in which areas. **Use £X as my budget** carries it into your answers and re-ranks your matches.
+
+**My move (`#move`):** for after you have found a home, so NestMatch stays useful.
+- A moving checklist in four stages (before you sign, moving week, first month, and "New to the UK" or "New to London"). It changes with where you said you are moving from: for example, people from abroad get the Right to Rent share code, a UK bank account, a National Insurance number and GP registration.
+- Choose your new home, move-in date and tenancy length to get **key dates**: deposit protection deadline (30 days), a common break clause date, when to decide whether to stay (2 months before the end) and the end date.
+- A **bills check**: type what you actually pay and compare it with NestMatch's estimate line by line, with tips if energy, council tax or travel is higher than expected.
 
 **Compare:** your shortlisted homes side by side, with the best value in each row highlighted.
 
-**Viewing plan:** a checklist for that home (before the viewing, at the viewing, before paying anything), what you need up front, whether you'll likely need a guarantor, trust warnings and documents to bring. Ticks are saved.
+**Viewing plan:** a checklist for that home (before the viewing, at the viewing, before paying anything), what you need up front, whether you'll likely need a guarantor, trust warnings and documents to bring (tailored for people moving from abroad). Ticks are saved.
 
 **Account:** sign in or create an account; when signed in, show all your stored data, see your feedback, sign out or delete the account.
 
@@ -134,7 +145,7 @@ For the NestMatch team only. Sign in with the **admin account** (email and passw
   - **Pause** (optionally with a reason) hides the listing from every renter's matches and from NestBot straight away, with "Paused by the NestMatch team" shown in their hidden-homes list.
   - **Restore** makes it live again.
   - **Clear reports** (click twice to confirm) removes the reports once they are dealt with.
-- **Tester feedback:** rating breakdown and every comment, newest first. **Copy as text** for Section E of the portfolio.
+- **Tester feedback:** rating breakdown and every comment, newest first, with the design rating and renter group. **How each renter group sees the design** shows, per group, the share who found it clear, fine or confusing. **Copy as text** for Section E of the portfolio.
 - **Accounts:** who has signed up, whether they finished a search, how many reports they sent, and who is an admin. Passwords are never shown.
 
 To make another account an admin, set `is_admin = 1` for it in `data/nestmatch.db`, or add it under `admin` in `server/demo-account.json` and run `npm run seed`.

@@ -12,7 +12,7 @@ function viewingBadge(ctx, id) {
   const v = (ctx.state.viewings || []).find((x) => x.listingId === id && (x.status === 'requested' || x.status === 'confirmed'));
   return v ? statusPill(v.status).replace('</span>', ' viewing</span>') : '';
 }
-import { REPORT_REASONS } from '../core/validation.js';
+import { REPORT_REASONS, DESIGN_RATINGS, segmentLabel } from '../core/validation.js';
 
 const FACTORS = [
   ['afford', 'Affordability'],
@@ -142,6 +142,7 @@ export function results(ctx) {
     <div>
       <h1 id="v-title" tabindex="-1" class="h-view">Your matches${p.name ? `, ${esc(p.name)}` : ''}</h1>
       <p class="muted">For up to <b class="num">${gbp(p.budget)}</b> a month all-in${p.dest === 'none' ? '' : `, ${p.maxCommute} min or less to ${esc(DESTINATIONS[p.dest])}`}. <a href="#review">Edit answers</a></p>
+      <p class="res-links small"><a href="#budget">Check what I can afford</a><span aria-hidden="true">·</span><a href="#move">Plan my move</a></p>
     </div>
     <p class="tally" id="tally" aria-live="polite"></p>
   </section>
@@ -218,7 +219,11 @@ export function feedbackHTML(ctx) {
       <div class="opts" role="radiogroup" aria-label="Rating">
         ${['Very useful', 'Somewhat', 'Not really'].map((v, i) => `<label class="opt"><input type="radio" name="fb-rating" value="${v}" ${i === 0 ? 'required' : ''}><span>${v}</span></label>`).join('')}
       </div>
+      <fieldset><legend>How does NestMatch look and feel to you? <em>(optional)</em></legend>
+        <div class="opts">${DESIGN_RATINGS.map((v) => `<label class="opt"><input type="radio" name="fb-design" value="${v}"><span>${v}</span></label>`).join('')}</div>
+      </fieldset>
       <label class="field"><span>What would you change? <em>(optional)</em></span><textarea id="fb-comment" name="comment" maxlength="600"></textarea></label>
+      <p class="hint">We send your renter group (${esc(segmentLabel(`${ctx.state.data.profile.type}/${ctx.state.data.profile.from}`))}) with it so we can check the design works for every kind of renter. Nothing else.</p>
       <button class="btn btn-sm" type="submit">Send feedback</button>
       ${!ctx.state.online && fb.length ? `<p class="small muted">${fb.length} response${fb.length > 1 ? 's' : ''} saved in this browser.</p>` : ''}
     </form>`;
@@ -309,8 +314,14 @@ export function plan(ctx, id) {
     <fieldset class="check-group"><legend>${title}</legend>
       ${items.map((t) => { const k = n++; return `<label class="check"><input type="checkbox" data-check="${id}" data-k="${k}" ${checks.includes(k) ? 'checked' : ''}> <span>${esc(t)}</span></label>`; }).join('')}
     </fieldset>`).join('');
-  const docs = ['Photo ID or share code for the Right to Rent check', p.type === 'student' ? 'Proof of student status (for council tax exemption)' : 'Proof of employment or an offer letter', 'Last 3 months of bank statements or payslips'];
-  if (g) docs.push('Details of a UK guarantor');
+  const abroad = p.from === 'abroad';
+  const docs = [
+    abroad ? 'Passport and your Right to Rent share code from GOV.UK (from your eVisa)' : 'Photo ID or share code for the Right to Rent check',
+    p.type === 'student' ? 'Proof of student status (for council tax exemption)' : abroad ? 'UK job offer or contract, or your university acceptance letter' : 'Proof of employment or an offer letter',
+    abroad ? 'Last 3 months of bank statements (from home is fine; translate them if needed)' : 'Last 3 months of bank statements or payslips',
+  ];
+  if (g) docs.push(abroad ? 'A UK guarantor, or a quote from a rent guarantor service (many accept international renters)' : 'Details of a UK guarantor');
+  if (abroad) docs.push('A UK phone number and, if you have one, a UK bank account');
   const flagList = r.t.flags.length ? `<ul class="flag-list">${r.t.flags.map((f) => `<li class="${f.lvl}"><b>${esc(f.text)}</b><span>${esc(f.why)}</span></li>`).join('')}</ul>` : '<p class="small ok-text">No warnings on this listing.</p>';
   return `
   <section aria-labelledby="v-title" class="plan">

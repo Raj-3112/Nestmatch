@@ -14,6 +14,9 @@ import { $, $$, gbp, toast, fillRing, reducedMotion, headerShadow, ICON } from '
 import { initMotion, refresh as refreshMotion, scrollTop, lenis } from './ui/motion.js';
 import { mountMap } from './ui/map.js';
 import { mountChat } from './ui/chat.js';
+import { budgetView, budgetResult, moveView, updateBills } from './ui/planner.js';
+import { SPEND_TYPICAL } from './core/budget.js';
+import { checklist } from './core/move.js';
 
 const view = $('#view');
 const ctx = { state, open: null, authMode: 'signin', firstResults: true };
@@ -72,9 +75,11 @@ function updateHeader() {
     a.removeAttribute('aria-label');
   }
   $('#nav-matches').hidden = !state.data.done;
+  const mv = $('#nav-move'); if (mv) mv.hidden = !state.data.consent;
+  const bu = $('#nav-budget'); if (bu) bu.hidden = !state.data.consent;
 }
 
-const ORDER = ['welcome', 'step-1', 'step-2', 'step-3', 'step-4', 'step-5', 'review', 'results', 'compare', 'plan', 'account'];
+const ORDER = ['welcome', 'budget', 'step-1', 'step-2', 'step-3', 'step-4', 'step-5', 'review', 'results', 'compare', 'plan', 'move', 'account'];
 const rank = (r) => { const i = ORDER.indexOf(r.startsWith('plan-') ? 'plan' : r); return i < 0 ? 0 : i; };
 
 function swap(html, after, routeName) {
@@ -113,7 +118,7 @@ function route() {
     h = 'results';
     toast('Loaded a sample renter: a graduate starting a city-centre job.');
   }
-  const needsConsent = h.startsWith('step-') || ['review', 'results', 'compare'].includes(h) || h.startsWith('plan-');
+  const needsConsent = h.startsWith('step-') || ['review', 'results', 'compare', 'budget', 'move'].includes(h) || h.startsWith('plan-');
   if (needsConsent && !d.consent) { history.replaceState(null, '', '#welcome'); h = 'welcome'; }
   if ((['results', 'compare'].includes(h) || h.startsWith('plan-')) && !d.done) { history.replaceState(null, '', '#review'); h = 'review'; }
 
@@ -126,6 +131,8 @@ function route() {
   }
   if (h === 'review') { document.title = 'Check your answers | NestMatch'; return swap(review(ctx), null, h); }
   if (h === 'results') { ctx.wide = window.matchMedia('(min-width: 961px)').matches; document.title = 'Your matches | NestMatch'; return swap(results(ctx), mountResults, h); }
+  if (h === 'budget') { document.title = 'What can I afford? | NestMatch'; return swap(budgetView(ctx), null, h); }
+  if (h === 'move') { document.title = 'My move | NestMatch'; return swap(moveView(ctx), () => updateBills(ctx, view), h); }
   if (h === 'compare') { document.title = 'Compare homes | NestMatch'; return swap(compare(ctx), null, h); }
   if (h.startsWith('plan-')) {
     document.title = 'Viewing plan | NestMatch';
@@ -166,6 +173,12 @@ function sessionLost() {
   signedOut();
   updateHeader();
   toast('You were signed out after 30 minutes without activity. Sign in again to keep saving.');
+}
+
+// Re-draw only the planner's answer panel, so typing in the form keeps focus.
+function refreshPlanner() {
+  const out = $('#pl-out', view);
+  if (out) { out.innerHTML = budgetResult(ctx); applyVars(out); }
 }
 
 // ---------- results ----------
@@ -327,6 +340,19 @@ document.addEventListener('click', async (e) => {
     box.innerHTML = `<button class="btn btn-sm btn-danger" data-act="report-open" data-id="${el.dataset.id}">${ICON.flag} Report a problem</button>`;
     $('button', box).focus();
   }
+  else if (act === 'plan-typical') {
+    let n = 0;
+    for (const [k, v] of Object.entries(SPEND_TYPICAL)) { if (d.planner[k] === '') { d.planner[k] = v; const inp = $(`#pl-${k}`); if (inp) inp.value = v; n += 1; } }
+    save(); refreshPlanner();
+    announce(n ? `Filled ${n} boxes with typical amounts. Change any that are different for you.` : 'Every box already has an amount.');
+  }
+  else if (act === 'plan-use') {
+    d.profile.budget = Number(el.dataset.budget);
+    if (d.profile.income === '') d.profile.income = Number(el.dataset.income);
+    save();
+    toast(`Budget set to ${gbp(d.profile.budget)} a month all-in.`);
+    if (d.done) { ctx.firstResults = true; location.hash = '#results'; } else location.hash = '#step-2';
+  }
   else if (act === 'auth-mode') { ctx.authMode = el.dataset.mode; route(); }
   else if (act === 'pw-toggle') {
     const inp = $('#a-pw'); const show = inp.type === 'password';
@@ -366,6 +392,17 @@ document.addEventListener('input', (e) => {
     $('#a-pw-strength').textContent = el.value ? `Strength: ${s.label}.` : '';
     return;
   }
+  if (el.dataset.plan) {
+    const k = el.dataset.plan;
+    d.planner[k] = k === 'level' ? el.value : el.value === '' ? '' : Math.max(0, Math.round(Number(el.value)) || 0);
+    saveSoon(); refreshPlanner();
+    return;
+  }
+  if (el.dataset.bill) {
+    d.move.actual[el.dataset.bill] = el.value === '' ? '' : Math.max(0, Math.round(Number(el.value)) || 0);
+    saveSoon(); updateBills(ctx, view);
+    return;
+  }
   const f = el.dataset.field;
   if (!f) return;
   let v = el.type === 'checkbox' ? el.checked : el.value;
@@ -385,6 +422,7 @@ document.addEventListener('input', (e) => {
   if (f === 'dest') { const t = $('.travel-detail', view); if (t) t.hidden = v === 'none'; }
   const form = $('.step-card', view);
   if (form) $('#side').innerHTML = sidePanel(Number(form.dataset.step), p);
+  if (f === 'income') refreshPlanner();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -395,6 +433,29 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('change', (e) => {
   // Some browsers fire only change for radios.
   if (e.target.type === 'radio' && e.target.dataset.field) e.target.dispatchEvent(new Event('input', { bubbles: true }));
+  const mvf = e.target.dataset && e.target.dataset.move;
+  if (mvf) {
+    const m = state.data.move;
+    m[mvf] = mvf === 'months' ? Number(e.target.value) : e.target.value;
+    save();
+    const id = e.target.id; const y = window.scrollY;
+    view.innerHTML = moveView(ctx); applyVars(); updateBills(ctx, view);
+    window.scrollTo(0, y); const again = $(`#${id}`, view); if (again) again.focus();
+    return;
+  }
+  const mc = e.target.closest('[data-move-check]');
+  if (mc) {
+    const m = state.data.move; const k = mc.dataset.moveCheck; const i = m.done.indexOf(k);
+    if (mc.checked && i < 0) m.done.push(k);
+    if (!mc.checked && i >= 0) m.done.splice(i, 1);
+    save();
+    const keys = checklist(state.data.profile.from).flatMap((g) => g.items.map((x) => x.k));
+    const n = keys.filter((x) => m.done.includes(x)).length;
+    $('#mv-count').textContent = `${n} of ${keys.length} done`;
+    const bar = $('.mv-track i', view); if (bar) bar.style.setProperty('--w', keys.length ? (n / keys.length) * 100 : 0);
+    if (n === keys.length) toast('Everything on your moving list is done. Enjoy your new home.');
+    return;
+  }
   const c = e.target.closest('[data-check]');
   if (c) {
     const id = c.dataset.check; const k = Number(c.dataset.k);
@@ -458,13 +519,15 @@ document.addEventListener('submit', async (e) => {
     const fd = new FormData(form);
     const rating = String(fd.get('fb-rating') || '');
     const comment = String(fd.get('comment') || '').slice(0, 600);
+    const design = String(fd.get('fb-design') || '');
+    const segment = `${d.profile.type}/${d.profile.from}`;
     if (!rating) { toast('Choose how useful the shortlist was.'); return; }
     const btn = $('button[type="submit"]', form); btn.disabled = true;
     if (state.online) {
-      const r = await api.feedback(rating, comment);
+      const r = await api.feedback(rating, comment, design, segment);
       if (!r.ok) { btn.disabled = false; toast(r.error || 'Could not send feedback. Try again.'); return; }
     } else {
-      d.feedback.push({ rating, comment, at: new Date().toISOString() });
+      d.feedback.push({ rating, comment, design, segment, at: new Date().toISOString() });
       save();
     }
     $('#feedback').innerHTML = `<h2 class="h-side" id="fb-title">Thanks for the feedback</h2><p class="small muted">${state.online ? 'It helps us improve the matching.' : 'Saved in this browser.'}</p>`;

@@ -8,7 +8,7 @@ import {
 export const DEFAULT_WEIGHTS = Object.freeze({ afford: 4, commute: 3, life: 2, fit: 1 });
 
 export const DEFAULT_PROFILE = Object.freeze({
-  name: '', type: 'graduate', household: 'solo', pet: false, moveIn: 0,
+  name: '', type: 'graduate', from: 'uk', household: 'solo', pet: false, moveIn: 0,
   income: '', budget: 1600, savings: '',
   dest: 'city', mode: 'public', days: 5, maxCommute: 40,
   priorities: [], furnished: 'either',
@@ -16,7 +16,7 @@ export const DEFAULT_PROFILE = Object.freeze({
 });
 
 export const SAMPLE_PROFILE = Object.freeze({
-  name: 'Sam', type: 'graduate', household: 'solo', pet: false, moveIn: 0,
+  name: 'Sam', type: 'graduate', from: 'uk', household: 'solo', pet: false, moveIn: 0,
   income: 2700, budget: 1900, savings: 4000,
   dest: 'city', mode: 'public', days: 5, maxCommute: 35,
   priorities: ['quiet', 'shops', 'green'], furnished: 'yes',

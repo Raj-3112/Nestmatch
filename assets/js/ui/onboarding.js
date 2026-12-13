@@ -2,9 +2,10 @@
 
 import { DESTINATIONS, MODES, PRIORITIES, MONTHS } from '../data/listings.js';
 import { esc, gbp, ICON } from './dom.js';
+import { FROM } from '../core/move.js';
 
 export const STEPS = [
-  { id: 'you', title: 'About you', why: 'Your situation changes the real cost. Full-time students do not pay council tax, people living alone get 25% off, and a partner or pet changes which homes suit you. We never ask your age, gender or nationality.' },
+  { id: 'you', title: 'About you', why: 'Your situation changes the real cost. Full-time students do not pay council tax, people living alone get 25% off, and a partner or pet changes which homes suit you. Where you are moving from changes the documents you need and your moving checklist. We never ask your age, gender or nationality.' },
   { id: 'money', title: 'Money', why: 'Listings show rent, but you pay rent plus energy, water, broadband, council tax and travel. NestMatch compares homes on that all-in figure. Income is optional. If you add it, we warn you when housing would take more than 40% of it.' },
   { id: 'travel', title: 'Getting around', why: 'A cheaper flat with a long commute can cost more in fares and time. We estimate journey time and monthly fares from every home to where you go most.' },
   { id: 'matters', title: 'What matters', why: 'Pick up to three. Your first choice counts most. After you see your matches you can change how much affordability, commute, lifestyle and fit each count.' },
@@ -62,6 +63,7 @@ function stepBody(i, p) {
     case 'you': return `
       <label class="field"><span>First name <em>(optional)</em></span><input type="text" id="f-name" data-field="name" value="${esc(p.name)}" maxlength="40" autocomplete="given-name"></label>
       <fieldset><legend>Which describes you best?</legend><div class="opts">${radios('type', RENTER_TYPES, p.type)}</div></fieldset>
+      <fieldset><legend>Where are you moving from?</legend><div class="opts">${radios('from', FROM, p.from)}</div></fieldset>
       <fieldset><legend>Who is moving in?</legend><div class="opts">${radios('household', HOUSEHOLDS, p.household)}</div></fieldset>
       <label class="check"><input type="checkbox" id="f-pet" data-field="pet" ${p.pet ? 'checked' : ''}> <span>I have a pet</span></label>
       <label class="field"><span>When do you want to move?</span>
@@ -69,7 +71,7 @@ function stepBody(i, p) {
     case 'money': return `
       <label class="field"><span>Most you can spend on housing each month, all-in</span>
         <div class="range-row"><input type="range" id="f-budget" min="600" max="4000" step="50" value="${p.budget}" data-field="budget" data-num aria-describedby="h-budget"><output class="num big-out" id="o-budget" for="f-budget">${gbp(p.budget)}</output></div>
-        <span class="hint" id="h-budget">Rent plus bills, council tax and travel.</span></label>
+        <span class="hint" id="h-budget">Rent plus bills, council tax and travel. Not sure? <a href="#budget">Work out what you can afford</a> from your pay and spending.</span></label>
       <label class="field"><span>Monthly take-home pay <em>(optional)</em></span>
         <input type="number" id="f-income" inputmode="numeric" min="0" max="20000" step="50" value="${esc(p.income)}" data-field="income" data-num placeholder="e.g. 2,700" aria-describedby="e-income"><span class="error" id="e-income" hidden></span></label>
       <label class="field"><span>Savings for moving costs <em>(optional)</em></span>
@@ -104,6 +106,7 @@ function stepBody(i, p) {
 export function profileSummary(p) {
   const rows = [
     ['Renter', `${RENTER_TYPES.find((t) => t[0] === p.type)[1]}, ${p.household === 'couple' ? 'with a partner' : 'living alone'}${p.pet ? ', with a pet' : ''}`],
+    ['Moving from', (FROM.find((f) => f[0] === p.from) || FROM[1])[1]],
     ['Move', MONTHS[p.moveIn]],
     ['Budget', `${gbp(p.budget)} a month all-in`],
     ['Income', p.income ? `${gbp(p.income)} take-home` : 'Not given'],
@@ -154,7 +157,7 @@ export function validateStep(i, p) {
 
 export function review(ctx) {
   const p = ctx.state.data.profile;
-  const map = { Renter: 1, Move: 1, Budget: 2, Income: 2, Travel: 3, Priorities: 4, 'Deal-breakers': 5 };
+  const map = { Renter: 1, 'Moving from': 1, Move: 1, Budget: 2, Income: 2, Travel: 3, Priorities: 4, 'Deal-breakers': 5 };
   return `
   <section class="review" aria-labelledby="v-title">
     <h1 id="v-title" tabindex="-1" class="h-view">Check your answers</h1>

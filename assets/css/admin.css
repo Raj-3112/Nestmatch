@@ -113,3 +113,5 @@
   .pf { grid-template-columns: minmax(0, 1fr); }
   .pf-side { position: static; }
 }
+.design-by { margin-top: 24px; display: grid; gap: 8px; }
+.design-by h3 { font-size: 1rem; }

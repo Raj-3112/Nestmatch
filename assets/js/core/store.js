@@ -6,6 +6,8 @@ import { read, write, remove } from './storage.js';
 import { DEFAULT_PROFILE, DEFAULT_WEIGHTS } from './engine.js';
 import * as api from './api.js';
 import { cleanProfile } from './profile.js';
+import { cleanPlanner } from './budget.js';
+import { cleanMove } from './move.js';
 
 const GUEST = 'nm.guest';
 export const MAX_SHORTLIST = 3;
@@ -15,6 +17,7 @@ const fresh = () => ({
   profile: structuredClone(DEFAULT_PROFILE),
   weights: { ...DEFAULT_WEIGHTS },
   shortlist: [], checks: {},
+  planner: cleanPlanner({}), move: cleanMove({}),
   // Offline mode only (no server): local reports and feedback.
   localReports: {}, feedback: [],
 });
@@ -31,6 +34,8 @@ export function hydrate(saved) {
     weights: Object.fromEntries(Object.entries(base.weights).map(([k, v]) => { const n = Number(saved.weights?.[k]); return [k, Number.isFinite(n) ? Math.min(10, Math.max(0, Math.round(n))) : v]; })),
     shortlist: Array.isArray(saved.shortlist) ? saved.shortlist.filter((id) => typeof id === 'string' && /^nm-\d{3}$/.test(id)).slice(0, MAX_SHORTLIST) : [],
     checks: saved.checks && typeof saved.checks === 'object' ? saved.checks : {},
+    planner: cleanPlanner(saved.planner),
+    move: cleanMove(saved.move),
   };
 }
 
