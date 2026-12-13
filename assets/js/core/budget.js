@@ -11,7 +11,7 @@
 // Bills, council tax and travel are then taken off the all-in figure to give a maximum rent.
 
 import { LISTINGS } from '../data/listings.js';
-import { costs } from './engine.js';
+import { costs, trust } from './engine.js';
 
 export const HOUSING_SHARE = { comfortable: 0.4, stretch: 0.5 };
 export const LANDLORD_MULTIPLE = 30;
@@ -85,7 +85,7 @@ export function planBudget(planner, profile, listings = LISTINGS) {
   const rentLimit = rentFromBudget <= landlordRent ? 'budget' : 'landlord';
 
   // Which real homes fit both the all-in budget and the landlord check.
-  const pool = listings.filter((l) => !l.policyBlock);
+  const pool = listings.filter((l) => !l.policyBlock && trust(l).level !== 'high');
   const fits = []; const guarantor = [];
   for (const l of pool) {
     const c = costs(l, profile);

@@ -1,7 +1,7 @@
 // "What can I afford?" budget planner and the "My move" hub.
 
 import { LISTINGS, KIND } from '../data/listings.js';
-import { costs } from '../core/engine.js';
+import { costs, trust } from '../core/engine.js';
 import { planBudget, SPEND_FIELDS, SPEND_TYPICAL, HOUSING_SHARE, LANDLORD_MULTIPLE } from '../core/budget.js';
 import { FROM, TENANCY_MONTHS, BILL_LINES, checklist, keyDates, compareBills } from '../core/move.js';
 import { esc, gbp, ICON } from './dom.js';
@@ -86,12 +86,12 @@ export function budgetResult(ctx) {
       ${lord ? `<p class="small"><b>This is lower than your budget allows</b>, so it sets your rent limit. For a dearer home you may need a UK guarantor or a guarantor service.</p>` : ''}
     </div>
     <div class="sum-box pl-fit">
-      <h2 class="h-side">${r.fits} of ${r.total} NestMatch homes fit</h2>
+      <h2 class="h-side">${r.fits} of the ${r.total} homes NestMatch can recommend fit</h2>
       ${areas.length ? `<ul class="pl-areas">${areas.map((a) => `<li><b>${esc(a.area)}</b><span class="small muted">${a.n} home${a.n > 1 ? 's' : ''} from <span class="num">${gbp(a.cheapest)}</span> · ${a.kinds.map((k) => esc(KIND[k])).join(', ')}</span></li>`).join('')}</ul>` : '<p class="small">None yet at this budget.</p>'}
       ${r.guarantor ? `<p class="small muted">${r.guarantor} more fit your budget but would need a guarantor.</p>` : ''}
       ${r.tight ? `<p class="small">At this budget, rooms in shared homes and zones 3 and 4 are the realistic options. Bills-included rooms make costs predictable.</p>` : ''}
       <button class="btn btn-primary" data-act="plan-use" data-budget="${r.budget}" data-income="${r.takeHome}">Use ${gbp(r.budget)} as my budget</button>
-      <p class="hint">${d.done ? 'Your matches will re-rank with this budget.' : 'We will carry it into your answers.'}</p>
+      <p class="hint">${r.budget > r.allIn ? `NestMatch's lowest budget setting is ${gbp(r.budget)}, which is more than this plan allows. ` : ''}${d.done ? 'Your matches will re-rank with this budget.' : 'We will carry it into your answers.'}</p>
     </div>`;
 }
 
@@ -100,9 +100,11 @@ export function budgetResult(ctx) {
 function homeOptions(d) {
   const ok = LISTINGS.filter((l) => !l.policyBlock);
   const short = d.shortlist.map((id) => ok.find((l) => l.id === id)).filter(Boolean);
-  const rest = ok.filter((l) => !d.shortlist.includes(l.id)).sort((a, b) => a.title.localeCompare(b.title));
+  const risky = (l) => trust(l).level === 'high';
+  const rest = ok.filter((l) => !d.shortlist.includes(l.id) && !risky(l)).sort((a, b) => a.title.localeCompare(b.title));
+  const warn = ok.filter((l) => !d.shortlist.includes(l.id) && risky(l));
   const opt = (l) => `<option value="${l.id}" ${d.move.home === l.id ? 'selected' : ''}>${esc(l.title)} (${gbp(l.rent)})</option>`;
-  return `<option value="">Not chosen yet</option>${short.length ? `<optgroup label="Your shortlist">${short.map(opt).join('')}</optgroup>` : ''}<optgroup label="All homes">${rest.map(opt).join('')}</optgroup>`;
+  return `<option value="">Not chosen yet</option>${short.length ? `<optgroup label="Your shortlist">${short.map(opt).join('')}</optgroup>` : ''}<optgroup label="Other homes">${rest.map(opt).join('')}</optgroup>${warn.length ? `<optgroup label="Warning signs: check before you view">${warn.map(opt).join('')}</optgroup>` : ''}`;
 }
 
 export function moveView(ctx) {

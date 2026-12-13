@@ -203,6 +203,7 @@ export function evaluate(listing, profile, weights = DEFAULT_WEIGHTS, extraRepor
     ? { good: true, text: `£${(budget - c.total).toLocaleString('en-GB')} under budget` }
     : { good: false, text: `£${(c.total - budget).toLocaleString('en-GB')} over budget` });
   if (profile.dest !== 'none') chips.push({ good: mins <= profile.maxCommute, text: `${mins} min to ${DEST_SHORT[profile.dest]}` });
+  if (a.stress && a.stress.lvl !== 'ok') chips.push({ good: false, text: `${Math.round(a.stress.share * 100)}% of your take-home pay` });
   life.matched.slice(0, 2).forEach((k) => chips.push({ good: true, text: PRIORITIES[k] }));
 
   return {
@@ -214,9 +215,12 @@ export function evaluate(listing, profile, weights = DEFAULT_WEIGHTS, extraRepor
 export function rankAll(profile, weights = DEFAULT_WEIGHTS, reports = {}, listings = LISTINGS, paused = []) {
   const stop = new Set(paused);
   const all = listings.map((l) => evaluate(l, profile, weights, reports[l.id] || 0, stop.has(l.id)));
-  const hidden = all.filter((r) => r.hidden.length);
+  // Homes with serious scam signs are always shown under "Check before you view", even when budget or
+  // other deal-breakers would hide them: people on tight budgets are the ones these listings target.
+  const risky = all.filter((r) => r.t.level === 'high' && !r.l.policyBlock && !stop.has(r.l.id));
+  const isRisky = new Set(risky.map((r) => r.l.id));
+  const hidden = all.filter((r) => r.hidden.length && !isRisky.has(r.l.id));
   const visible = all.filter((r) => !r.hidden.length);
-  const risky = visible.filter((r) => r.t.level === 'high');
   const ranked = visible.filter((r) => r.t.level !== 'high').sort((x, y) => y.score - x.score || x.c.total - y.c.total);
   return { ranked, risky, hidden, total: all.length };
 }

@@ -92,7 +92,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .nav a:not(.btn) { color: var(--ink-2); text-decoration: none; padding: 8px 12px; border-radius: 999px; font-weight: 450; font-size: 0.9rem; transition: background-color 200ms var(--ease-state), color 200ms var(--ease-state); }
 .nav a:not(.btn):hover { background: rgba(0,0,0,.05); color: var(--ink); }
-@media (max-width: 720px) { .nav .hide-sm { display: none; } }
+.nav-short { display: none; }
+@media (max-width: 720px) { .nav .hide-sm { display: none; } .nav a:not(.btn) { padding: 8px 7px; font-size: 0.85rem; } }
+@media (max-width: 480px) { .nav { gap: 0; flex-wrap: nowrap; } .nav-full { display: none; } .nav-short { display: inline; } .nav a:not(.btn) { padding: 6px 5px; font-size: 0.8rem; } .nav .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 0.8rem; margin-left: 2px; } .brand { font-size: 0.95rem; gap: 6px; } .brand sup { display: none; } }
 
 /* Buttons: pills. Primary solid ink, secondary white. Arrow in a circle nudges on hover. */
 .btn {

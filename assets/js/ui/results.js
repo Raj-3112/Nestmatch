@@ -64,8 +64,8 @@ function details(r, ctx) {
   const costRows = [
     ['Rent', r.c.rent, ''],
     ['Energy', r.c.energy, r.c.billsNote],
-    ['Water', r.c.water, ''],
-    ['Broadband', r.c.broadband, ''],
+    ['Water', r.c.water, r.c.water === 0 && r.l.bills ? 'Included in rent' : ''],
+    ['Broadband', r.c.broadband, r.c.broadband === 0 && r.l.bills ? 'Included in rent' : ''],
     ['Council tax', r.c.council, r.c.councilNote],
     ['Travel', r.c.travel, p.dest === 'none' ? 'No commute' : `${p.days} days a week`],
   ].map(([k, v, note]) => `<tr><th scope="row">${k}${note ? `<span class="small muted">${esc(note)}</span>` : ''}</th><td class="num">${gbp(v)}</td></tr>`).join('');
@@ -114,19 +114,19 @@ export function card(r, ctx, rank) {
   return `
   <li class="card${open ? ' open' : ''}${r.t.level === 'high' ? ' risky' : ''}" data-id="${l.id}">
     <div class="card-top">
-      <div class="card-photo">${l.img ? `<img src="${esc(l.img)}" alt="" loading="lazy" decoding="async" width="1600" height="893" data-crop="${esc(l.crop)}" data-flip="${l.flip ? 1 : 0}">` : ''}<div class="ring" data-score="${r.score}" role="img" aria-label="Match score ${r.score} out of 100"><b class="num">${r.score}</b></div></div>
+      <div class="card-photo">${l.img ? `<img src="${esc(l.img)}" alt="" loading="lazy" decoding="async" width="1600" height="893" data-crop="${esc(l.crop)}" data-flip="${l.flip ? 1 : 0}">` : ''}${r.t.level === 'high' ? '' : `<div class="ring" data-score="${r.score}" role="img" aria-label="Match score ${r.score} out of 100"><b class="num">${r.score}</b></div>`}</div>
       <div class="card-main">
         <h3>${rank ? `<span class="rank num">${rank}.</span> ` : ''}${esc(l.title)}</h3>
         <p class="muted small">${esc(l.area)} · zone ${AREAS[l.area].zone} · ${KIND[l.kind]} · ${esc(l.landlord)}</p>
         <p class="cost"><b class="num">${gbp(r.c.total)}</b> a month all-in <span class="muted">(${gbp(l.rent)} rent)</span></p>
         <ul class="chips" aria-label="Highlights">${chips}</ul>
       </div>
-      <div class="card-side">${trustPill(r.t)}${viewingBadge(ctx, l.id)}<span class="match-label">${matchLabel(r.score)}</span></div>
+      <div class="card-side">${trustPill(r.t)}${viewingBadge(ctx, l.id)}<span class="match-label">${r.t.level === 'high' ? 'Not ranked' : matchLabel(r.score)}</span></div>
     </div>
     <div class="card-actions">
-      <button class="btn btn-sm btn-ghost toggle" data-act="toggle" data-id="${l.id}" aria-expanded="${open}" aria-controls="d-${l.id}">Why this score ${ICON.chevron}</button>
-      <button class="btn btn-sm" data-act="shortlist" data-id="${l.id}" aria-pressed="${sl}">${sl ? ICON.starFill : ICON.star} ${sl ? 'Shortlisted' : 'Shortlist'}</button>
-      <a class="btn btn-sm" href="#plan-${l.id}">Plan a viewing</a>
+      <button class="btn btn-sm btn-ghost toggle" data-act="toggle" data-id="${l.id}" aria-expanded="${open}" aria-controls="d-${l.id}">${r.t.level === 'high' ? 'See the warnings' : 'Why this score'} ${ICON.chevron}</button>
+      ${r.t.level === 'high' ? '' : `<button class="btn btn-sm" data-act="shortlist" data-id="${l.id}" aria-pressed="${sl}">${sl ? ICON.starFill : ICON.star} ${sl ? 'Shortlisted' : 'Shortlist'}</button>
+      <a class="btn btn-sm" href="#plan-${l.id}">Plan a viewing</a>`}
       <button class="btn btn-sm btn-ghost" data-act="ask-bot" data-id="${l.id}">Ask NestBot</button>
     </div>
     ${details(r, ctx)}
@@ -141,7 +141,7 @@ export function results(ctx) {
   <section class="res-head" aria-labelledby="v-title">
     <div>
       <h1 id="v-title" tabindex="-1" class="h-view">Your matches${p.name ? `, ${esc(p.name)}` : ''}</h1>
-      <p class="muted">For up to <b class="num">${gbp(p.budget)}</b> a month all-in${p.dest === 'none' ? '' : `, ${p.maxCommute} min or less to ${esc(DESTINATIONS[p.dest])}`}. <a href="#review">Edit answers</a></p>
+      <p class="muted">For up to <b class="num">${gbp(p.budget)}</b> a month all-in${p.dest === 'none' ? '' : `, ideally ${p.maxCommute} min or less to ${esc(DESTINATIONS[p.dest])} (longer journeys score lower)`}. <a href="#review">Edit answers</a></p>
       <p class="res-links small"><a href="#budget">Check what I can afford</a><span aria-hidden="true">·</span><a href="#move">Plan my move</a></p>
     </div>
     <p class="tally" id="tally" aria-live="polite"></p>
@@ -191,7 +191,7 @@ export function listHTML(ctx) {
   const risky = R.risky.length ? `
     <section class="risky-block" aria-labelledby="risky-title">
       <h2 class="h-side" id="risky-title">${ICON.alert} Check before you view (${R.risky.length})</h2>
-      <p class="small muted">These homes fit your answers but have serious warning signs. They are not ranked.</p>
+      <p class="small muted">These homes have serious warning signs, so they are never ranked. We show them even when your answers would hide them, because scams often target people on tight budgets. Do not pay anything before checking.</p>
       <ol class="cards">${R.risky.map((r) => card(r, ctx, 0)).join('')}</ol>
     </section>` : '';
   const hidden = R.hidden.length ? `

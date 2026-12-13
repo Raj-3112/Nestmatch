@@ -120,3 +120,21 @@ test('cleanMove keeps a valid deposit date and drops a bad one', () => {
   assert.equal(cleanMove({ paid: '2026-08-10' }).paid, '2026-08-10');
   assert.equal(cleanMove({ paid: '2026-02-30' }).paid, '');
 });
+
+import { rankAll as rankAllForScam, trust as trustOf } from '../assets/js/core/engine.js';
+import { LISTINGS as ALL_LISTINGS } from '../assets/js/data/listings.js';
+
+test('scam-flagged homes are shown even when the budget or pets would hide them', () => {
+  const scam = ALL_LISTINGS.find((l) => trustOf(l).level === 'high' && !l.policyBlock);
+  assert.ok(scam, 'sample data has a scam-flagged listing');
+  const tight = { ...SAMPLE_PROFILE, budget: 700, pet: true, deal: { ...SAMPLE_PROFILE.deal, hardBudget: true } };
+  const R = rankAllForScam(tight);
+  assert.ok(R.risky.some((r) => r.l.id === scam.id));
+  assert.ok(!R.hidden.some((r) => r.l.id === scam.id));
+  assert.ok(!R.ranked.some((r) => r.l.id === scam.id));
+});
+
+test('budget planner never counts scam-flagged homes as a fit', () => {
+  const r = planBudget({ ...cleanPlanner({}), level: 'stretch' }, { ...SAMPLE_PROFILE, income: 5000 });
+  assert.ok(r.total < ALL_LISTINGS.filter((l) => !l.policyBlock).length);
+});

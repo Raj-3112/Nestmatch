@@ -79,7 +79,7 @@ export function keyDates(start, months, paid = '') {
     { at: iso(d), title: 'Move-in day', text: 'Photograph the meters and every room. Check the inventory before you sign it.' },
     p
       ? { at: iso(new Date(p.getTime() + 30 * DAY)), title: 'Deposit must be protected', text: 'The landlord must put your deposit in a government scheme and send you the details within 30 days of receiving it. If not, ask in writing.' }
-      : { at: iso(d), title: 'Check your deposit is protected', text: 'The landlord must protect your deposit within 30 days of receiving it, not of move-in. Add the date you paid it to see the exact deadline.' },
+      : { at: iso(d), title: 'Ask about deposit protection', text: 'The landlord must protect your deposit within 30 days of receiving it, not of move-in. Add the date you paid it to see the exact deadline.' },
   ];
   if (months >= 12) out.push({ at: iso(addMonths(d, 6)), title: 'Common break clause date', text: 'Many 12-month tenancies let either side end it after 6 months with 2 months\' notice. Check your contract.' });
   out.push({ at: iso(addMonths(end, -2)), title: 'Decide: stay or move', text: 'Talk to the landlord about renewing, and any rent increase, about 2 months before the end. Come back to NestMatch if you want to move.' });
