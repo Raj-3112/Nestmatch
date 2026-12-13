@@ -38,6 +38,10 @@ Status: ✅ built and tested · ⏭ next step (not built, discuss in Section G).
 | 17 | Accounts | Sign up, sign in, sign out; server sessions (httpOnly cookie, 30 min idle); saved answers, shortlist and checklists in SQLite; show my data; delete account | Return visits, saved searches | ✅ |
 | 18 | Accessibility | Keyboard navigation, visible focus, labels on every control, reduced-motion support, colour contrast, screen-reader live regions | Inclusion (rubric LO5) | ✅ |
 | 19 | Motion design | Hero match demo; step transitions; score ring count-up; FLIP re-rank; expanding details; toasts | Clarity of state changes | ✅ |
+| 19a | What can I afford? (added after pitch feedback) | Take-home pay or salary (take-home estimated); monthly spending and saving goal; comfortable 40% / stretch 50% share; typical bills, council tax and travel taken off; landlord 30x-rent income check; homes and areas that fit; "Use as my budget" | DTI feedback: help people budget from income | ✅ |
+| 19b | Where are you moving from? (added after pitch feedback) | Abroad / another UK city / already in London; tailored viewing-plan documents | DTI feedback: focus on people moving to London | ✅ |
+| 19c | My move hub (added after pitch feedback) | Staged moving checklist tailored by origin; key tenancy dates (deposit protection, break clause, renewal, end); bills check against estimates with tips | DTI feedback: continued use after the search | ✅ |
+| 19d | Design feedback by renter group (added after pitch feedback) | "How does NestMatch look and feel?" rating sent with renter group; admin table per group | DTI feedback: test design with every target group | ✅ |
 
 ## P2: could have (scalability)
 

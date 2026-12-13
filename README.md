@@ -4,6 +4,8 @@ A user-first rental matching prototype for early-career renters moving to London
 
 All listings, landlords and prices are fictional.
 
+AI build log (coursework appendix): [docs/AI_BUILD_LOG.md](docs/AI_BUILD_LOG.md)
+
 ## Run it
 
 Needs **Node.js 22.13 or newer** (it uses the built-in SQLite driver). There is nothing to install.
