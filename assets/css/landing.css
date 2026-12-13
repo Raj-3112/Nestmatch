@@ -26,6 +26,7 @@
 .pill-pause[aria-pressed="true"] .i-pause { display: none; }
 .wild-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; gap: 28px; padding: 0 max(28px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(28px, env(safe-area-inset-left, 0px)); }
 .intro { max-width: 27rem; font-size: 0.95rem; line-height: 1.55; color: var(--muted); letter-spacing: -0.012em; text-wrap: pretty; }
+.proto-note { max-width: 27rem; margin-top: 8px; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
 .intro strong { display: block; color: var(--ink); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.02em; margin-bottom: 4px; }
 .rule { flex: 1; height: 1px; background: var(--rule); align-self: center; margin-top: 18px; transform-origin: center; }
 

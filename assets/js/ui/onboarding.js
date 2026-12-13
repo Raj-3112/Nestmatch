@@ -32,13 +32,13 @@ export function welcome(ctx) {
   const d = ctx.state.data;
   const resume = d.done
     ? `<a class="btn btn-primary" href="#results">Back to my matches</a><a class="btn" href="#step-1">Start again</a>`
-    : `<button class="btn btn-primary" data-act="start" ${d.consent ? '' : 'disabled'} data-needs-consent>Start (about 2 minutes)</button>
+    : `<button class="btn btn-primary" data-act="start" ${d.consent ? '' : 'disabled'} data-needs-consent>Start (about 3 to 5 minutes)</button>
        <button class="btn" data-act="sample" ${d.consent ? '' : 'disabled'} data-needs-consent>Use a sample renter</button>`;
   return `
   <section class="welcome" aria-labelledby="v-title">
     <div class="welcome-copy">
       <h1 id="v-title" tabindex="-1">Let's find homes that fit how you live</h1>
-      <p class="lede">Answer five short questions. You will get London homes ranked by fit, the real monthly cost of each, and a plan for a safe viewing.</p>
+      <p class="lede">Answer five short steps about your money, travel and priorities. You will get London homes ranked by fit, the real monthly cost of each, and a plan for a safe viewing.</p>
       <ol class="mini-steps">
         <li><b>Your needs</b><span class="muted">Budget, commute, priorities, deal-breakers</span></li>
         <li><b>Your matches</b><span class="muted">Scored out of 100, with the working shown</span></li>

@@ -7,7 +7,7 @@
   <meta name="description" content="Find a London rental that fits your budget and commute. See the all-in monthly cost, why each home matches, and scam checks before you pay.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src https://d8j0ntlcm91z4.cloudfront.net https://d2ol7oe51mr4n9.cloudfront.net; connect-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="canonical" href="https://nestmatch.example/">
+  <link rel="canonical" href="https://nestmatch-tb3h.onrender.com/">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#f2f2f1">
   <meta property="og:type" content="website">
@@ -15,15 +15,15 @@
   <meta property="og:locale" content="en_GB">
   <meta property="og:title" content="NestMatch: London rentals matched to your real budget">
   <meta property="og:description" content="Tell us your budget, commute and deal-breakers. See the all-in monthly cost of every home, a match score you can question, and scam checks before you pay.">
-  <meta property="og:url" content="https://nestmatch.example/">
-  <meta property="og:image" content="https://nestmatch.example/assets/img/og-image.png">
+  <meta property="og:url" content="https://nestmatch-tb3h.onrender.com/">
+  <meta property="og:image" content="https://nestmatch-tb3h.onrender.com/assets/img/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="NestMatch: London rentals matched to your real budget">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NestMatch: London rentals matched to your real budget">
   <meta name="twitter:description" content="All-in monthly costs, explainable match scores and scam checks for first-time London renters.">
-  <meta name="twitter:image" content="https://nestmatch.example/assets/img/og-image.png">
+  <meta name="twitter:image" content="https://nestmatch-tb3h.onrender.com/assets/img/og-image.png">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -39,9 +39,9 @@
   {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": "https://nestmatch.example/#org", "name": "NestMatch", "url": "https://nestmatch.example/", "logo": "https://nestmatch.example/assets/img/apple-touch-icon.png" },
-      { "@type": "WebSite", "@id": "https://nestmatch.example/#website", "url": "https://nestmatch.example/", "name": "NestMatch", "inLanguage": "en-GB", "publisher": { "@id": "https://nestmatch.example/#org" } },
-      { "@type": "WebApplication", "name": "NestMatch rental matcher", "url": "https://nestmatch.example/app.html", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }, "areaServed": { "@type": "City", "name": "London" } },
+      { "@type": "Organization", "@id": "https://nestmatch-tb3h.onrender.com/#org", "name": "NestMatch", "url": "https://nestmatch-tb3h.onrender.com/", "logo": "https://nestmatch-tb3h.onrender.com/assets/img/apple-touch-icon.png" },
+      { "@type": "WebSite", "@id": "https://nestmatch-tb3h.onrender.com/#website", "url": "https://nestmatch-tb3h.onrender.com/", "name": "NestMatch", "inLanguage": "en-GB", "publisher": { "@id": "https://nestmatch-tb3h.onrender.com/#org" } },
+      { "@type": "WebApplication", "name": "NestMatch rental matcher", "url": "https://nestmatch-tb3h.onrender.com/app.html", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" }, "areaServed": { "@type": "City", "name": "London" } },
       { "@type": "FAQPage", "mainEntity": [
         { "@type": "Question", "name": "What does all-in monthly cost include?", "acceptedAnswer": { "@type": "Answer", "text": "Rent plus estimated energy (based on the home's EPC rating), water, broadband, your council tax share and your Tube or rail fares, capped at a monthly Travelcard for that zone. Students are shown as exempt from council tax and single renters get the 25% single person discount." } },
         { "@type": "Question", "name": "How does NestMatch spot rental scams?", "acceptedAnswer": { "@type": "Answer", "text": "Each listing is checked for warning signs such as rent far below the local average, requests for money before a viewing, moving the chat off-platform, holding deposits above the legal one-week cap, no deposit protection scheme, an unverified landlord and reports from other renters." } },
@@ -93,6 +93,7 @@
       </button>
       <div class="wild-foot" id="wild-foot">
         <p class="intro"><strong>London rentals, matched to your real budget.</strong> Every home ranked by what you'll really pay each month, how far you'll travel and how you like to live, with scam checks before you hand over a penny.</p>
+        <p class="proto-note">University prototype: the homes, prices, landlords and photos are fictional, and bills are estimates.</p>
         <span class="rule" id="rule" aria-hidden="true"></span>
         <a class="btn btn-primary btn-lg" href="app.html">Find my nest <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
@@ -104,6 +105,7 @@
         <div class="cost-copy wrap-inner">
           <h2 id="cost-title"><span>£<span id="cost-rent">1,550</span> on the listing.</span> <span class="tint">£<span id="cost-all">1,891</span> in real life.</span></h2>
           <p class="lede">Listings show rent. You also pay energy, water, broadband, council tax and your Travelcard. NestMatch ranks every home on the figure that actually leaves your account.</p>
+          <p class="proto-note">Example home from NestMatch's fictional sample data; bills, council tax and travel are estimates.</p>
         </div>
         <figure class="cost-card" aria-label="How a £1,550 studio in Shoreditch adds up each month">
           <div class="cost-photo"><img id="cost-img" src="assets/img/listings/studio.jpg" alt="Illustrative photo of a studio flat with exposed brick and a warehouse window" width="1600" height="893" decoding="async"></div>

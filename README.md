@@ -20,7 +20,7 @@ Open http://localhost:8787. The database is created at `data/nestmatch.db` on fi
 npm test
 ```
 
-Runs 72 tests: matching engine, budget planner, moving checklist, profile cleaning, and the API (auth, CSRF, sessions, reports, feedback, file serving).
+Runs 75 tests: matching engine, budget planner, moving checklist, profile cleaning, and the API (auth, CSRF, sessions, reports, feedback, file serving).
 
 ```bash
 npm run export-feedback

@@ -82,7 +82,7 @@ export function budgetResult(ctx) {
     </div>
     <div class="sum-box pl-lord ${lord ? 'warn' : ''}">
       <h2 class="h-side">${ICON.shield} Landlord income check</h2>
-      <p class="small">Most agents want yearly income of at least ${LANDLORD_MULTIPLE} times the monthly rent. ${r.grossGiven ? `With a salary of <b class="num">${gbp(r.yearly)}</b>` : `Using your take-home pay (<b class="num">${gbp(r.yearly)}</b> a year)`}, you pass for rent up to <b class="num">${gbp(r.landlordRent)}</b>.${r.grossGiven ? '' : ' Add your salary for a fairer check: agents use pay before tax.'}</p>
+      <p class="small">Many agents look for yearly income of at least ${LANDLORD_MULTIPLE} times the monthly rent. ${r.grossGiven ? `With a salary of <b class="num">${gbp(r.yearly)}</b>, that points to rent up to <b class="num">${gbp(r.landlordRent)}</b>.` : `<b>Rough estimate only:</b> using your take-home pay (<b class="num">${gbp(r.yearly)}</b> a year), that points to rent up to <b class="num">${gbp(r.landlordRent)}</b>. Agents use pay before tax, so add your salary for a closer figure.`} This is a guide, not a decision: each agent sets its own rules.</p>
       ${lord ? `<p class="small"><b>This is lower than your budget allows</b>, so it sets your rent limit. For a dearer home you may need a UK guarantor or a guarantor service.</p>` : ''}
     </div>
     <div class="sum-box pl-fit">
@@ -111,7 +111,7 @@ export function moveView(ctx) {
   const keys = groups.flatMap((g) => g.items.map((i) => i.k));
   const doneN = keys.filter((k) => m.done.includes(k)).length;
   const home = LISTINGS.find((l) => l.id === m.home && !l.policyBlock);
-  const dates = keyDates(m.start, m.months);
+  const dates = keyDates(m.start, m.months, m.paid);
   const today = new Date().toISOString().slice(0, 10);
   const next = dates.find((x) => x.at >= today);
   return `
@@ -133,6 +133,7 @@ export function moveView(ctx) {
           <label class="field"><span>Your new home</span><select id="mv-home" data-move="home">${homeOptions(d)}</select></label>
           <div class="mv-row">
             <label class="field"><span>Move-in date</span><input type="date" id="mv-start" data-move="start" value="${esc(m.start)}"></label>
+            <label class="field"><span>Deposit paid on <span class="muted">(optional)</span></span><input type="date" id="mv-paid" data-move="paid" value="${esc(m.paid || '')}"></label>
             <label class="field"><span>Tenancy length</span><select id="mv-months" data-move="months">${TENANCY_MONTHS.map((n) => `<option value="${n}" ${m.months === n ? 'selected' : ''}>${n} months</option>`).join('')}</select></label>
           </div>
           ${home ? `<a class="small" href="#plan-${home.id}">Open the viewing plan for this home</a>` : ''}

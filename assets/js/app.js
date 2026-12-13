@@ -213,7 +213,7 @@ function renderList({ animate = false, flip = false } = {}) {
   $('#area-chip').innerHTML = chip;
   const isMap = ctx.mode === 'map';
   mp.hidden = !isMap; list.hidden = isMap; $('#extra').hidden = isMap;
-  $$('.seg [role="tab"]', view).forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === (isMap ? 'map' : 'list'))));
+  $$('.seg [role="tab"]', view).forEach((t) => { const on = t.dataset.mode === (isMap ? 'map' : 'list'); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
   $('.seg', view).classList.toggle('is-map', isMap);
   $$('[data-w]', view).forEach((el) => el.style.setProperty('--w', el.dataset.w));
   const rings = $$('.ring[data-score]', view);
@@ -428,6 +428,15 @@ document.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   const pin = e.target.closest && e.target.closest('[data-act="map-area"]');
   if (pin && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pin.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  // List / Map tabs: arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern).
+  const tab = e.target.closest && e.target.closest('[role="tab"][data-act="view-mode"]');
+  if (tab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+    e.preventDefault();
+    const tabs = [...tab.parentElement.querySelectorAll('[role="tab"]')];
+    const i = tabs.indexOf(tab);
+    const next = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    next.click(); const again = document.getElementById(next.id); if (again) again.focus();
+  }
 });
 
 document.addEventListener('change', (e) => {

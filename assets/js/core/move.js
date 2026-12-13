@@ -56,7 +56,12 @@ export function checklist(from) {
 
 const DAY = 86400000;
 const iso = (d) => d.toISOString().slice(0, 10);
-const addMonths = (d, n) => { const x = new Date(d); x.setUTCMonth(x.getUTCMonth() + n); return x; };
+// Adds months, keeping month-end dates in range (31 Aug + 6 months = 28/29 Feb, not 3 Mar).
+export const addMonths = (d, n) => {
+  const y = d.getUTCFullYear(); const m = d.getUTCMonth() + n;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last)));
+};
 export function parseDate(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
   const d = new Date(`${s}T00:00:00Z`);
@@ -64,18 +69,22 @@ export function parseDate(s) {
 }
 
 // Key dates for a tenancy that starts on `start` and runs for `months`.
-export function keyDates(start, months) {
+// `paid` is when the landlord or agent received the deposit; the 30-day protection deadline runs from then.
+export function keyDates(start, months, paid = '') {
   const d = parseDate(start);
   if (!d) return [];
+  const p = parseDate(paid);
   const end = addMonths(d, months);
   const out = [
     { at: iso(d), title: 'Move-in day', text: 'Photograph the meters and every room. Check the inventory before you sign it.' },
-    { at: iso(new Date(d.getTime() + 30 * DAY)), title: 'Deposit must be protected', text: 'By now the landlord must have put your deposit in a government scheme and sent you the details. If not, ask in writing.' },
+    p
+      ? { at: iso(new Date(p.getTime() + 30 * DAY)), title: 'Deposit must be protected', text: 'The landlord must put your deposit in a government scheme and send you the details within 30 days of receiving it. If not, ask in writing.' }
+      : { at: iso(d), title: 'Check your deposit is protected', text: 'The landlord must protect your deposit within 30 days of receiving it, not of move-in. Add the date you paid it to see the exact deadline.' },
   ];
   if (months >= 12) out.push({ at: iso(addMonths(d, 6)), title: 'Common break clause date', text: 'Many 12-month tenancies let either side end it after 6 months with 2 months\' notice. Check your contract.' });
   out.push({ at: iso(addMonths(end, -2)), title: 'Decide: stay or move', text: 'Talk to the landlord about renewing, and any rent increase, about 2 months before the end. Come back to NestMatch if you want to move.' });
   out.push({ at: iso(end), title: 'Tenancy ends', text: 'Agree any deposit deductions. The scheme must return your deposit within 10 days of you both agreeing.' });
-  return out;
+  return out.sort((a, b) => a.at.localeCompare(b.at));
 }
 
 const money = (v) => { if (v === '' || v === null || v === undefined) return ''; const n = Number(v); return Number.isFinite(n) && n >= 0 && n <= 20000 ? Math.round(n) : ''; };
@@ -88,6 +97,7 @@ export function cleanMove(m, validId = (id) => /^nm-\d{3}$/.test(id)) {
   return {
     home: typeof src.home === 'string' && validId(src.home) ? src.home : '',
     start: parseDate(src.start) ? src.start : '',
+    paid: parseDate(src.paid) ? src.paid : '',
     months: TENANCY_MONTHS.includes(Number(src.months)) ? Number(src.months) : 12,
     done: Array.isArray(src.done) ? src.done.filter((k, i, a) => ALL_KEYS.includes(k) && a.indexOf(k) === i) : [],
     actual,

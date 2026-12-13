@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planBudget, takeHomeFromGross, typicalExtras, cleanPlanner } from '../assets/js/core/budget.js';
-import { checklist, keyDates, cleanMove, compareBills, ALL_KEYS } from '../assets/js/core/move.js';
+import { checklist, keyDates, cleanMove, compareBills, ALL_KEYS, addMonths } from '../assets/js/core/move.js';
 import { SAMPLE_PROFILE, costs } from '../assets/js/core/engine.js';
 import { LISTINGS } from '../assets/js/data/listings.js';
 
@@ -74,8 +74,8 @@ test('moving checklist is tailored to where the renter is moving from', () => {
   for (const f of ['abroad', 'uk', 'london']) for (const k of keys(f)) assert.ok(ALL_KEYS.includes(k));
 });
 
-test('key dates: deposit protection after 30 days, decision 2 months before the end', () => {
-  const d = keyDates('2027-01-15', 12);
+test('key dates: deposit protection 30 days after payment, decision 2 months before the end', () => {
+  const d = keyDates('2027-01-15', 12, '2027-01-15');
   const at = (t) => d.find((x) => x.title === t).at;
   assert.equal(at('Move-in day'), '2027-01-15');
   assert.equal(at('Deposit must be protected'), '2027-02-14');
@@ -93,4 +93,30 @@ test('move data is cleaned and bills are compared with the estimate', () => {
   assert.equal(r.entered, 3);
   assert.equal(r.diff, 40 + 90);
   assert.equal(r.tips.length, 2);
+});
+
+
+test('addMonths keeps month-end dates in range', () => {
+  const d = (s) => new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10);
+  assert.equal(addMonths(new Date('2026-08-31T00:00:00Z'), 6).toISOString().slice(0, 10), '2027-02-28');
+  assert.equal(addMonths(new Date('2027-08-31T00:00:00Z'), 6).toISOString().slice(0, 10), '2028-02-29');
+  assert.equal(addMonths(new Date('2026-01-31T00:00:00Z'), 1).toISOString().slice(0, 10), '2026-02-28');
+  assert.equal(addMonths(new Date('2026-03-15T00:00:00Z'), 12).toISOString().slice(0, 10), d('2027-03-15'));
+});
+
+test('deposit deadline runs from the date the deposit was paid', () => {
+  const withPaid = keyDates('2026-09-01', 12, '2026-08-10');
+  const dep = withPaid.find((x) => /protected/.test(x.title));
+  assert.equal(dep.at, '2026-09-09');
+  const noPaid = keyDates('2026-09-01', 12);
+  const chk = noPaid.find((x) => /deposit/i.test(x.title));
+  assert.equal(chk.at, '2026-09-01');
+  assert.match(chk.text, /receiving it/);
+  const end = keyDates('2026-08-31', 6).find((x) => x.title === 'Tenancy ends');
+  assert.equal(end.at, '2027-02-28');
+});
+
+test('cleanMove keeps a valid deposit date and drops a bad one', () => {
+  assert.equal(cleanMove({ paid: '2026-08-10' }).paid, '2026-08-10');
+  assert.equal(cleanMove({ paid: '2026-02-30' }).paid, '');
 });

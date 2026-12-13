@@ -166,8 +166,8 @@ export function results(ctx) {
     <section class="res-list" aria-label="Homes ranked by fit">
       <div class="res-tools">
         <div class="seg" role="tablist" aria-label="Show matches as">
-          <button role="tab" id="mode-list" aria-selected="${ctx.mode !== 'map'}" aria-controls="cards" data-act="view-mode" data-mode="list">List</button>
-          <button role="tab" id="mode-map" aria-selected="${ctx.mode === 'map'}" aria-controls="map-panel" data-act="view-mode" data-mode="map">Map</button>
+          <button role="tab" id="mode-list" aria-selected="${ctx.mode !== 'map'}" tabindex="${ctx.mode !== 'map' ? 0 : -1}" aria-controls="cards" data-act="view-mode" data-mode="list">List</button>
+          <button role="tab" id="mode-map" aria-selected="${ctx.mode === 'map'}" tabindex="${ctx.mode === 'map' ? 0 : -1}" aria-controls="map-panel" data-act="view-mode" data-mode="map">Map</button>
           <i class="seg-thumb" aria-hidden="true"></i>
         </div>
         <div id="area-chip" aria-live="polite"></div>
