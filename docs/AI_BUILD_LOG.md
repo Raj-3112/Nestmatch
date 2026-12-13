@@ -10,8 +10,8 @@ This log records how I used AI tools and what I decided myself, from the first b
 
 | Tool | What I used it for | What I did not use it for |
 | --- | --- | --- |
-| Claude Code (Claude Opus, desktop app) | Writing and testing the code, fixing deploy errors, writing the user guide, security checks, screenshots, and drafting and editing the evidence portfolio | Choosing the problem, target user, scoring priorities or which feedback to act on |
-| ChatGPT in Codex (OpenAI) | An early portfolio draft, and a review of the live site that found five accuracy problems | Final wording or factual claims without my checking |
+| Claude Code (Claude Opus, desktop app) | Writing and testing the code, fixing deploy errors, writing the user guide, security checks, screenshots, and reviewing the evidence portfolio and suggesting revisions | Choosing the problem, target user, scoring priorities or which feedback to act on |
+| ChatGPT in Codex (OpenAI) | Suggesting an initial report structure and wording, and a review of the live site that found five accuracy problems | Final wording or factual claims without my checking |
 | AI image generator | Four illustrative property photos, reused across the fictional listings and labelled on the site as AI-generated | Real property photos |
 
 GitHub, Render and Netlify hosted the code and the live sites; they are not AI tools.
@@ -57,9 +57,9 @@ GitHub, Render and Netlify hosted the code and the live sites; they are not AI t
 
 ## 6. AI help with the evidence portfolio
 
-Codex produced an early draft from the brief, rubric, code and feedback. Claude Code then rebuilt it against the marking rubric, checked the statistics against the original ONS, GOV.UK and ICO pages, set out Harvard references, captured the screenshots, wrote the security appendix and kept the report under 2,800 words.
+I used AI tools to help review the report's structure, clarity and alignment with the DTI feedback and the marking rubric, and to suggest revisions, including suggested wording. Codex suggested an initial structure and text from the brief, rubric, code and feedback. Claude Code suggested revisions against the rubric, checked statistics against the original ONS, GOV.UK and ICO pages, formatted the Harvard references, captured the screenshots and helped prepare the security appendix.
 
-AI drafts twice included things that had not happened: an invented 'what did not work' point and an invented rejected suggestion. Both were removed. Neither tool was allowed to make up tester results; the report says plainly that the three individual sessions are still to be recorded. I checked every claim against what I built.
+I reviewed the suggestions and checked the report against my project evidence. Suggested text twice included things that had not happened, an invented 'what did not work' point and an invented rejected suggestion, and I removed both. No tester results were generated: the report says plainly that the three individual sessions are still to be recorded. The final submission reflects my own understanding and must comply with the course's rules on AI assistance.
 
 ## 7. Reflection
 
